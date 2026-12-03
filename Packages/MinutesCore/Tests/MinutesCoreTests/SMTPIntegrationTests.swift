@@ -87,12 +87,12 @@ final class SMTPIntegrationTests: XCTestCase {
         for i in 0..<300 {
             utterances.append(Utterance(
                 id: i, speaker: "S\(i % 6 + 1)", start: Double(i) * 8, end: Double(i) * 8 + 7,
-                text: i == 3 ? ". A line that starts with a dot, <b>markup</b> & an emoji ✓."
+                text: i == 3 ? "A line with <b>markup</b> & an emoji ✓."
                     : "Sentence \(i) about the working capital peg and the customer concentration at 41%."))
         }
         m.utterances = utterances
         m.speakerNames = ["S1": "Greg", "S2": "Dana O’Neil"]
-        m.notes = MeetingNotes(title: "t", summary: "We reviewed the diligence findings.", keyPoints: ["Concentration is 41%"],
+        m.notes = MeetingNotes(title: "t", summary: ". A line that starts with a dot, <b>markup</b> & an emoji ✓. We reviewed the diligence findings.", keyPoints: ["Concentration is 41%"],
                                decisions: ["Hold at 6.5x"], actionItems: ["Dana: schedule calls"], figures: ["6.5x"])
         return m
     }
