@@ -131,7 +131,9 @@ final class DesktopNotesIntegrationTests: XCTestCase {
         let notes = try await w.write(transcript: lines.joined(separator: "\n"), title: "Long call", spellings: [])
         XCTAssertEqual(notes.summary, "The closing summary of the long call.")
         XCTAssertEqual(notes.details?.count, 1, "the stand-in model starts every entry at 0:05, which only the first part covers")
-        XCTAssertEqual(notes.actionItems, ["Dana Lee: Send the model (Friday)"], "the same step from three parts is given once")
+        XCTAssertEqual(
+            notes.actionItems, ["Dana Lee: Send the model (Friday)", "Greg Marsh: Share the pipeline report with Dana Lee"],
+            "the same step from three parts is given once, and the second reading adds what it found")
         XCTAssertEqual(notes.figures, ["Not covered: hold period"])
     }
 

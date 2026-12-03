@@ -304,20 +304,23 @@ public struct DesktopNotesWriter: CloudNotesWriting {
             "max_output": Self.outputRoom(words: words),
         ]
         // A meeting of half an hour or more is written a quarter hour at a time and closed with
-        // one short request. A desktop program from before this was added writes it in one go
-        // from "prompt", as before.
+        // one short request. Each stretch is then read a second time for follow-ups alone. A
+        // desktop program from before parts were added writes the meeting in one go from "prompt".
         let parts = GeminiNotesWriter.parts(of: transcript)
         var wait = Self.patience(words: words, base: finishWithin)
+        func count(_ text: String) -> Int { text.split(whereSeparator: { $0 == " " || $0 == "\n" }).count }
+        var requests: [[String: Any]] = []
+        var stretches: [String] = []
         if parts.count >= 2 {
-            job["parts"] = parts.map { part -> [String: Any] in
-                let partWords = part.transcript.split(whereSeparator: { $0 == " " || $0 == "\n" }).count
-                return [
+            requests = parts.map { part in
+                [
                     "prompt": GeminiNotesWriter.prompt(
                         transcript: part.transcriptWithContext, title: title, spellings: spellings, brief: brief, part: part),
-                    "words": partWords,
-                    "max_output": Self.outputRoom(words: partWords),
+                    "words": count(part.transcript),
+                    "max_output": Self.outputRoom(words: count(part.transcript)),
                 ]
             }
+            stretches = parts.map(\.transcript)
             job["closing"] = [
                 "prompt": GeminiNotesWriter.closingPrompt(title: title, brief: brief),
                 "schema": DesktopExchange.jsonSchema(GeminiNotesWriter.closingSchema),
@@ -325,13 +328,38 @@ public struct DesktopNotesWriter: CloudNotesWriting {
                 "max_output": 4_096,
             ] as [String: Any]
             wait = min(900, max(wait, 240 + 90 * Double(parts.count)))
+        } else if words >= 300 {
+            requests = [["prompt": prompt, "words": words, "max_output": Self.outputRoom(words: words)]]
+            stretches = [transcript]
+        }
+        let notesRequests = requests.count
+        if !requests.isEmpty {
+            for (i, stretch) in stretches.enumerated() {
+                requests.append([
+                    "prompt": GeminiNotesWriter.stepsPrompt(
+                        transcript: stretch, brief: brief, stretch: stretches.count > 1 ? (i + 1, stretches.count) : nil),
+                    "words": count(stretch),
+                    "max_output": 4_096,
+                ])
+            }
+            job["parts"] = requests
+            wait = min(900, wait + 40 * Double(stretches.count))
         }
         let result = try await exchange(job, finishWithin: wait)
-        let notesJSON: [String: Any]
-        if let written = result["parts"] as? [[String: Any]], !written.isEmpty {
-            notesJSON = GeminiNotesWriter.merged(
-                parts: written, closing: result["closing"] as? [String: Any] ?? [:], starts: parts.map(\.startSeconds))
-            Log.shared.info("desktop: notes written in \(written.count) parts")
+        var notesJSON: [String: Any]
+        if let written = result["parts"] as? [[String: Any]], written.count >= max(1, notesRequests) {
+            let noteParts = Array(written.prefix(notesRequests))
+            // The second readings: only their next steps count, and only ones with an owner and an action.
+            let found = written.dropFirst(notesRequests).flatMap { $0["nextSteps"] as? [[String: Any]] ?? [] }
+            if noteParts.count == 1 {
+                notesJSON = noteParts[0]
+            } else {
+                notesJSON = GeminiNotesWriter.merged(
+                    parts: noteParts, closing: result["closing"] as? [String: Any] ?? [:], starts: parts.map(\.startSeconds))
+            }
+            let first = notesJSON["nextSteps"] as? [Any] ?? []
+            notesJSON["nextSteps"] = first + found
+            Log.shared.info("desktop: notes written in \(noteParts.count) part(s); the second reading found \(found.count) follow-up(s) beside \(first.count)")
         } else if let whole = result["notes"] as? [String: Any] {
             notesJSON = whole
         } else {

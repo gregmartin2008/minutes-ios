@@ -34,6 +34,11 @@ class Ollama(BaseHTTPRequestHandler):
             closing = {"title": "Long call", "summary": "The closing summary of the long call.", "notCovered": "hold period"}
             self.reply({"message": {"content": json.dumps(closing)}, "eval_count": 50, "eval_duration": 1_000_000_000})
             return
+        if "second reading" in body["messages"][0]["content"]:
+            steps = {"title": "steps", "summary": "steps", "decisions": [], "details": [],
+                     "nextSteps": [{"owner": "Greg Marsh", "action": "Share the pipeline report with Dana Lee"}]}
+            self.reply({"message": {"content": json.dumps(steps)}, "eval_count": 20, "eval_duration": 1_000_000_000})
+            return
         notes = {
             "title": "Offer call", "summary": "Greg Marsh and Dana Lee agreed terms.",
             "nextSteps": [{"owner": "Dana Lee", "action": "Send the model", "when": "Friday"}],
@@ -87,7 +92,11 @@ def main():
         texts = [a["messages"][0]["content"] for a in asked]
         part_asks = [t for t in texts if "of 3 of one meeting" in t]
         closing_asks = [a for a in asked if "notCovered" in a["format"]["properties"]]
-        notes_jobs = [a for a, t in zip(asked, texts) if "of 3 of one meeting" not in t and "notCovered" not in a["format"]["properties"]]
+        steps_asks = [t for t in texts if "second reading" in t and "notCovered" not in t]
+        notes_jobs = [a for a, t in zip(asked, texts)
+                      if "of 3 of one meeting" not in t and "second reading" not in t and "notCovered" not in a["format"]["properties"]]
+        check("each stretch of the long meeting was read a second time for follow-ups",
+              len(steps_asks) == 3 and all("stretch %d of 3" % (i + 1) in t for i, t in enumerate(steps_asks)), len(steps_asks))
         check("the short meeting was asked for once", len(notes_jobs) == 1, len(notes_jobs))
         check("the long meeting was asked for in three parts, in order",
               len(part_asks) == 3 and all("part %d of 3" % (i + 1) in t for i, t in enumerate(part_asks)), len(part_asks))

@@ -333,6 +333,44 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         }
     }
 
+    /// The words that mark a request as the second reading, for follow-ups only.
+    static let stepsMarker = "second reading"
+
+    /// A second reading of a stretch of the meeting that looks for one thing: who owes what
+    /// next. Asked for everything at once, a desktop model gives the summary and the details
+    /// its attention and comes back with one next step where a careful reader finds five.
+    /// The answer uses the notes' own shape with only `nextSteps` filled.
+    static func stepsPrompt(transcript: String, brief: NotesBrief = NotesBrief(), stretch: (index: Int, count: Int)? = nil) -> String {
+        var p = """
+        This is a \(Self.stepsMarker) of a meeting transcript for a private equity firm, to find the \
+        follow-ups and nothing else. Each transcript line is "Name [m:ss]: what they said".
+
+        List every commitment and follow-up as nextSteps: who will do what, and by when if a time was said. \
+        Include all of these, from either side of the meeting:
+        - anything a person said they will send, share, show, check, find out, schedule, review, draft or \
+        decide after the meeting;
+        - an offer to send or show something ("happy to show you the reports");
+        - an answer someone still owes ("I have to get that from the owner");
+        - an introduction, call or meeting someone offered to arrange;
+        - what the group agreed to do next.
+        Leave out what was already done during the meeting, opinions, and intentions with no action.
+
+        The owner is the person who will do it, by the name the transcript gives them; when the \
+        transcript labels a voice "Speaker 2" and shows that person's name, use the name. "The group" \
+        when it is everyone. Never a company. Write each action as a short phrase that says what and \
+        for whom. Leave "when" empty unless a time was said. Use only what the transcript says.
+
+        Fill only nextSteps. Set title and summary to the single word "steps", otherSide to "other", \
+        and leave every other list empty.
+        """
+        if let stretch { p += "\nThis is stretch \(stretch.index) of \(stretch.count) of the meeting." }
+        if let recorder = brief.recorder, !recorder.isEmpty { p += "\nThe meeting was recorded by \(recorder)." }
+        let people = brief.peopleLine
+        if !people.isEmpty { p += "\nInvited: \(people)." }
+        p += "\n\nTranscript:\n\(transcript)"
+        return p
+    }
+
     /// Where the desktop program puts the parts' notes in the closing request.
     static let partsMarker = "{{PARTS}}"
 
@@ -341,7 +379,9 @@ public struct GeminiNotesWriter: CloudNotesWriting {
     static func closingPrompt(title: String?, brief: NotesBrief) -> String {
         var p = """
         You are finishing the notes of one meeting for a private equity firm. Below are the notes \
-        already written for each part of the meeting, in order, as JSON. Use only what they say. Write:
+        already written for each part of the meeting, in order, as JSON. Use only what they say. An entry \
+        whose summary is the single word "steps" comes from a second reading of the same parts and holds \
+        follow-ups only: use its nextSteps and nothing else from it. Write:
         - title: 3 to 8 words naming the meeting's subject, no date.
         - summary: 2 to 4 sentences. Who met about what, the most important things said across the whole \
         meeting, and where it ended up. Specific, no filler like "met to discuss".
