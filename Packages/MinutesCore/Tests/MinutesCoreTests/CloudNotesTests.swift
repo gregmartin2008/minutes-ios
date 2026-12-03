@@ -262,4 +262,310 @@ final class CloudNotesTests: XCTestCase {
         XCTAssertNil(GeminiNotesWriter.nextStep(fromDecision: "Dana prefers option one.", speakers: speakers))
         XCTAssertNil(GeminiNotesWriter.nextStep(fromDecision: "Dana will", speakers: speakers))
     }
+
+    /// The key terms and numbers come out as "Label: value" lines, shown before everything else;
+    /// one citing a number nobody said is left out, and a unit the speaker dropped may be written in.
+    func testKeyFactsAreKeptCheckedAndShownFirst() throws {
+        let transcript = """
+        Dana Whitfield [0:05]: We write control equity checks between 20 and 60 per deal.
+        Dana Whitfield [0:20]: Our smaller checks ran anywhere from 300 to like 4 million.
+        Dana Whitfield [0:41]: Most of what we have bid is between 5 and 9 times, and more than four turns of leverage is too much for us.
+        Jordan Carver [1:02]: Understood. We like two to six million of EBITDA.
+        """
+        let json: [String: Any] = [
+            "title": "Capital partner introduction", "summary": "Dana Whitfield described what her family office invests in.",
+            "keyFacts": [
+                ["label": "Control equity check", "value": "$20 million to $60 million per deal"],
+                ["label": "Smaller checks:", "value": "$300,000 to $4 million"],
+                ["label": "Valuation", "value": "5 to 9 times EBITDA"],
+                ["label": "Fund size", "value": "$400 million"],
+                ["label": "Not covered", "value": "hold period; industries avoided"],
+                ["label": " ", "value": "nothing"],
+            ],
+            "nextSteps": [["owner": "Jordan Carver", "action": "send the pipeline"]], "decisions": [], "details": [],
+        ]
+        let notes = try GeminiNotesWriter.notes(from: json, transcript: transcript)
+        XCTAssertEqual(notes.figures, [
+            "Control equity check: $20 million to $60 million per deal",
+            "Smaller checks: $300,000 to $4 million",
+            "Valuation: 5 to 9 times EBITDA",
+            "Not covered: hold period; industries avoided",
+        ])
+        let sections = Render.sections(notes)
+        XCTAssertEqual(sections.map(\.kind), [.figures, .actionItems])
+        XCTAssertEqual(NoteKind.figures.title, "Key terms and numbers")
+        XCTAssertTrue(GeminiNotesWriter.prompt(transcript: transcript, title: nil, spellings: []).contains("keyFacts"))
+    }
+
+    func testARoundNumberIsVouchedForByTheSameDigitsWithoutTheUnit() {
+        let said = NotesEngine.saidNumbers(in: ["Dana Whitfield [0:05]: Between 20 and 60, and 300 at the low end."])
+        XCTAssertTrue(NotesEngine.numbersWereSaid(in: "Checks of $20,000,000 to $60 million, or $300,000.", said: said))
+        XCTAssertFalse(NotesEngine.numbersWereSaid(in: "A check of $40,000,000.", said: said))
+        XCTAssertFalse(NotesEngine.numbersWereSaid(in: "A check of $20,500.", said: said))
+    }
+
+    /// A firm whose name holds a number: sentences and key facts naming it are kept, because the
+    /// number is part of a name the meeting's title or invitation gives.
+    func testANumberInsideAFirmNameIsNotAFigure() throws {
+        let transcript = """
+        Dana Whitfield [0:05]: We are a single family office and we write checks between 20 and 60 per deal.
+        Jordan Carver [0:30]: Understood.
+        """
+        let json: [String: Any] = [
+            "title": "Introduction", "summary": "Dana Whitfield described her family office.",
+            "keyFacts": [["label": "1847 Partners control check", "value": "$20 million to $60 million per deal"]],
+            "nextSteps": [], "decisions": [],
+            "details": [["topic": "Strategy", "start": "0:05", "text": "1847 Partners is a single family office. It has $900 million."]],
+        ]
+        let brief = NotesBrief(recorder: "Jordan Carver", people: [Person(name: "Dana Whitfield", email: "dana@1847partners.example")])
+        let names = GeminiNotesWriter.names(title: "1847 Partners x Meridyan - Connect", spellings: [], brief: brief)
+        let notes = try GeminiNotesWriter.notes(from: json, transcript: transcript, names: names)
+        XCTAssertEqual(notes.figures, ["1847 Partners control check: $20 million to $60 million per deal"])
+        XCTAssertEqual(notes.details?.first?.text, "1847 Partners is a single family office.")
+        // Without the names, the firm's own name gets the sentence thrown out.
+        XCTAssertEqual(try GeminiNotesWriter.notes(from: json, transcript: transcript).figures, [])
+        let prompt = GeminiNotesWriter.prompt(transcript: transcript, title: nil, spellings: [], brief: brief)
+        XCTAssertTrue(prompt.contains("keyFacts holds nothing Jordan Carver's firm said to introduce itself."))
+        XCTAssertTrue(prompt.contains("An internal meeting never has a \"Not covered\" entry."))
+    }
+
+    func testOnePersonsRepeatedNextStepIsGivenOnce() {
+        XCTAssertEqual(GeminiNotesWriter.withoutRepeatedSteps([
+            "Jordan Carver: Send Dana Whitfield the signed engagement letter (Immediately)",
+            "The group: Maintain quarterly check-in cadence",
+            "Jordan Carver: sending the signed engagement letter to Dana Whitfield",
+            "Dana Whitfield: Send Jordan Carver the countersigned engagement letter",
+            "Jordan Carver: send the model",
+        ]), [
+            "Jordan Carver: Send Dana Whitfield the signed engagement letter (Immediately)",
+            "The group: Maintain quarterly check-in cadence",
+            "Dana Whitfield: Send Jordan Carver the countersigned engagement letter",
+            "Jordan Carver: send the model",
+        ])
+    }
+
+    /// A long meeting is told how long it ran and how many parts to write, so its last
+    /// minutes are covered like its first.
+    func testALongMeetingIsToldItsLengthAndHowManyPartsToWrite() {
+        let transcript = "Dana Whitfield [0:05]: Hello.\nJordan Carver [1:13:20]: Thanks, talk soon."
+        XCTAssertEqual(GeminiNotesWriter.minutes(of: transcript), 73)
+        let prompt = GeminiNotesWriter.prompt(transcript: transcript, title: nil, spellings: [])
+        XCTAssertTrue(prompt.contains("This meeting runs about 73 minutes, so details has about 14 to 18 entries"))
+        XCTAssertTrue(prompt.contains("\"a dollar\" stays a"))
+        let short = GeminiNotesWriter.prompt(transcript: "Dana Whitfield [4:10]: Bye.", title: nil, spellings: [])
+        XCTAssertFalse(short.contains("This meeting runs about"))
+        XCTAssertNil(GeminiNotesWriter.minutes(of: "no time stamps here"))
+    }
+
+    func testTheDesktopIsGivenMoreRoomAndTimeForALongMeeting() {
+        XCTAssertEqual(DesktopNotesWriter.outputRoom(words: 900), 4_096)
+        XCTAssertEqual(DesktopNotesWriter.outputRoom(words: 10_000), 8_000)
+        XCTAssertEqual(DesktopNotesWriter.outputRoom(words: 40_000), 12_000)
+        XCTAssertEqual(DesktopNotesWriter.patience(words: 900, base: 300), 384.8, accuracy: 0.1)
+        XCTAssertEqual(DesktopNotesWriter.patience(words: 10_000, base: 300), 580, accuracy: 0.1)
+        XCTAssertEqual(DesktopNotesWriter.patience(words: 40_000, base: 300), 780, accuracy: 0.1)
+    }
+
+    func testALongTranscriptIsCutIntoQuarterHoursAtLineBreaks() {
+        let lines = (0..<62).map { "Dana Whitfield [\($0 >= 60 ? "1:0\($0 - 60)" : "\($0)"):30]: line \($0) has a few words in it." }
+        let parts = GeminiNotesWriter.parts(of: lines.joined(separator: "\n"))
+        XCTAssertEqual(parts.count, 4)
+        XCTAssertEqual(parts.map(\.index), [1, 2, 3, 4])
+        XCTAssertEqual(parts.first?.fromMinute, 0)
+        XCTAssertEqual(parts.last?.toMinute, 62)
+        XCTAssertEqual(parts.map(\.transcript).joined(separator: "\n"), lines.joined(separator: "\n"), "nothing is lost or repeated")
+        XCTAssertTrue(parts.allSatisfy { (14...17).contains($0.transcript.split(separator: "\n").count) })
+        XCTAssertEqual(GeminiNotesWriter.parts(of: lines.prefix(25).joined(separator: "\n")), [], "a short meeting is written in one go")
+
+        XCTAssertEqual(parts[0].before, "")
+        XCTAssertTrue(parts[1].before.hasSuffix("line 15 has a few words in it.") || parts[1].before.hasSuffix("line 14 has a few words in it."), parts[1].before)
+        XCTAssertTrue(parts[1].transcriptWithContext.contains("(this part starts here)\n" + parts[1].transcript))
+        let prompt = GeminiNotesWriter.prompt(transcript: parts[1].transcriptWithContext, title: nil, spellings: [], part: parts[1])
+        XCTAssertTrue(prompt.contains("write nothing about them"))
+        XCTAssertTrue(prompt.contains("This transcript is part 2 of 4 of one meeting"), prompt)
+        XCTAssertFalse(prompt.contains("This meeting runs about"))
+        XCTAssertTrue(GeminiNotesWriter.closingPrompt(title: "Weekly", brief: NotesBrief()).hasSuffix(GeminiNotesWriter.partsMarker))
+    }
+
+    func testPartsAreMergedIntoOneSetOfNotes() throws {
+        let transcript = "Dana Whitfield [0:05]: We pay 5 to 9 times.\nJordan Carver [40:00]: I will send the model."
+        let one: [String: Any] = [
+            "title": "Part one", "summary": "First.",
+            "keyFacts": [["label": "Valuation", "value": "5 to 9 times"], ["label": "Not covered", "value": "everything"]],
+            "nextSteps": [], "decisions": ["The group decided to submit a revised offer at a higher valuation."],
+            "details": [["topic": "Valuation", "start": "0:05", "text": "Dana Whitfield said they pay 5 to 9 times."]],
+        ]
+        let two: [String: Any] = [
+            "title": "Part two", "summary": "Second.", "keyFacts": [],
+            "nextSteps": [["owner": "Jordan Carver", "action": "send the model"]],
+            "decisions": ["The group decided to submit a revised offer at a higher valuation to match."],
+            "details": [["topic": "Model", "start": "40:00", "text": "Jordan Carver will send the model."]],
+        ]
+        let merged = GeminiNotesWriter.merged(parts: [one, two], closing: ["title": "Introduction", "summary": "Whole.", "notCovered": "hold period"])
+        let notes = try GeminiNotesWriter.notes(from: merged, transcript: transcript)
+        XCTAssertEqual(notes.summary, "Whole.")
+        XCTAssertEqual(notes.figures, ["Valuation: 5 to 9 times", "Not covered: hold period"])
+        XCTAssertEqual(notes.details?.map(\.topic), ["Valuation", "Model"])
+        XCTAssertEqual(notes.decisions.count, 1)
+        XCTAssertEqual(notes.actionItems, ["Jordan Carver: send the model"])
+        // Without a closing answer the parts' own summaries stand in.
+        let bare = try GeminiNotesWriter.notes(from: GeminiNotesWriter.merged(parts: [one, two], closing: [:]), transcript: transcript)
+        XCTAssertEqual(bare.summary, "First. Second.")
+        XCTAssertEqual(bare.figures, ["Valuation: 5 to 9 times"])
+    }
+
+    func testADeadlineThatSaysThereIsNoneIsLeftOut() throws {
+        let json: [String: Any] = [
+            "title": "t", "summary": "s", "keyFacts": [], "decisions": [], "details": [],
+            "nextSteps": [
+                ["owner": "Jordan Carver", "action": "research printing margins", "when": "Not specified"],
+                ["owner": "Dana Whitfield", "action": "confirm the visit", "when": "(Pending)"],
+                ["owner": "Dana Whitfield", "action": "send the model", "when": "Friday"],
+            ],
+        ]
+        let notes = try GeminiNotesWriter.notes(from: json, transcript: "Dana Whitfield [0:05]: I will send the model Friday.")
+        XCTAssertEqual(notes.actionItems, [
+            "Jordan Carver: research printing margins", "Dana Whitfield: confirm the visit", "Dana Whitfield: send the model (Friday)",
+        ])
+    }
+
+    /// The closing answer's lists replace the parts' own, a part's rewrite of the lines before it
+    /// is dropped, and one fact given by two parts appears once.
+    func testTheClosingAnswerCuratesAndRepeatsAreDropped() throws {
+        let transcript = "Dana Whitfield [14:20]: The score was 61 this quarter and 66 for the year.\nJordan Carver [31:02]: EBITDA is 8 million and margins are almost 30 percent."
+        let one: [String: Any] = [
+            "summary": "First.", "nextSteps": [["owner": "Meridyan", "action": "send financials"]], "decisions": [],
+            "keyFacts": [["label": "Deal quality score (quarter)", "value": "61"]],
+            "details": [["topic": "Metrics", "start": "14:20", "text": "The score was 61."]],
+        ]
+        let two: [String: Any] = [
+            "summary": "Second.", "nextSteps": [["owner": "Jordan Carver", "action": "send a new offer"]], "decisions": [],
+            "keyFacts": [
+                ["label": "Deal quality score", "value": "61 for the quarter; 66 for the year"],
+                ["label": "Meridyan EBITDA", "value": "$8 million"], ["label": "Meridyan EBITDA margins", "value": "Almost 30%"],
+            ],
+            "details": [
+                ["topic": "Metrics again", "start": "14:20", "text": "The score was 61."],
+                ["topic": "Offer", "start": "31:02", "text": "EBITDA is $8 million."],
+            ],
+        ]
+        let bare = try GeminiNotesWriter.notes(
+            from: GeminiNotesWriter.merged(parts: [one, two], closing: [:], starts: [860, 1862]), transcript: transcript)
+        XCTAssertEqual(bare.details?.map(\.topic), ["Metrics", "Offer"])
+        XCTAssertEqual(bare.figures, ["Deal quality score (quarter): 61", "Meridyan EBITDA: $8 million", "Meridyan EBITDA margins: Almost 30%"])
+        XCTAssertEqual(bare.actionItems.count, 2)
+
+        let closing: [String: Any] = [
+            "title": "Weekly", "summary": "Whole.", "notCovered": "",
+            "keyFacts": [["label": "Meridyan EBITDA", "value": "$8 million"]],
+            "nextSteps": [["owner": "Jordan Carver", "action": "send a new offer"]],
+            "decisions": ["The group decided to make a new offer."],
+        ]
+        let curated = try GeminiNotesWriter.notes(
+            from: GeminiNotesWriter.merged(parts: [one, two], closing: closing, starts: [860, 1862]), transcript: transcript)
+        XCTAssertEqual(curated.figures, ["Meridyan EBITDA: $8 million"])
+        XCTAssertEqual(curated.actionItems, ["Jordan Carver: send a new offer"])
+        XCTAssertEqual(curated.decisions, ["The group decided to make a new offer."])
+    }
+
+    /// A name with an initial does not end a sentence, "a million and a half" is 1.5 million, and
+    /// the parts of a meeting come out in the order they were said.
+    func testInitialsHalvesAndOrder() throws {
+        XCTAssertEqual(
+            NotesEngine.sentences("Dana M. Whitfield said the firm bought it in late 2024. Dr. Carver agreed. It grew."),
+            ["Dana M. Whitfield said the firm bought it in late 2024. Dr. Carver agreed.", "It grew."])
+        let transcript = """
+        Dana Whitfield [1:31]: At the time they did around nine million of revenue and about a million and a half of EBITDA.
+        Dana Whitfield [10:49]: They hired two estimators.
+        Jordan Carver [14:25]: The run rate is 400 thousand a month.
+        """
+        let json: [String: Any] = [
+            "title": "t", "summary": "s", "keyFacts": [], "nextSteps": [], "decisions": [],
+            "details": [
+                ["topic": "Background", "start": "1:31", "text": "Dana M. Whitfield said it had $9 million of revenue and $1.5 million of EBITDA. It has grown since."],
+                ["topic": "Run rate", "start": "14:25", "text": "The run rate is $400,000 a month."],
+                ["topic": "Hiring", "start": "10:49", "text": "They hired two estimators."],
+            ],
+        ]
+        let notes = try GeminiNotesWriter.notes(from: json, transcript: transcript)
+        XCTAssertEqual(notes.details?.map(\.topic), ["Background", "Hiring", "Run rate"])
+        XCTAssertEqual(notes.details?.first?.text, "Dana M. Whitfield said it had $9 million of revenue and $1.5 million of EBITDA. It has grown since.")
+    }
+
+    func testTheClosingAnswerMayRenameACompanyButNotAMeasure() {
+        let written: [[String: Any]] = [["label": "Meridyan EBITDA", "value": "$4.2 million"], ["label": "Castings business EBITDA", "value": "$8 million"]]
+        let relabeled = GeminiNotesWriter.keepingItsMeasure(["label": "Meridyan valuation", "value": "$4.2 million"], written: written)
+        XCTAssertEqual(relabeled["label"] as? String, "Meridyan EBITDA")
+        let renamed = GeminiNotesWriter.keepingItsMeasure(["label": "Carver Castings EBITDA", "value": "$8 million"], written: written)
+        XCTAssertEqual(renamed["label"] as? String, "Carver Castings EBITDA")
+    }
+
+    /// A subject cut by the split is one entry, and one task handed to two people by two parts is one step.
+    func testASubjectCutByTheSplitIsOneEntryAndOneStep() throws {
+        let transcript = "Dana Whitfield [10:30]: Get the term sheet to the lender.\nJordan Carver [12:48]: I will reach out.\nJordan Carver [13:11]: Next deal."
+        let one: [String: Any] = [
+            "summary": "First.", "keyFacts": [], "decisions": [],
+            "nextSteps": [["owner": "Dana Whitfield", "action": "Send the revised term sheet to the lender for Meridyan Tooling, copying outside counsel on the thread"]],
+            "details": [["topic": "Meridyan Tooling financing", "start": "10:30", "text": "Dana Whitfield asked for the term sheet to go out."]],
+        ]
+        let two: [String: Any] = [
+            "summary": "Second.", "keyFacts": [], "decisions": [],
+            "nextSteps": [
+                ["owner": "Jordan Carver", "action": "send the lender for Meridyan Tooling the revised term sheet, copying outside counsel on the thread"],
+                ["owner": "Jordan Carver", "action": "check flights"],
+            ],
+            "details": [
+                ["topic": "Meridyan Tooling Financing", "start": "12:48", "text": "Jordan Carver agreed to reach out."],
+                ["topic": "Next deal", "start": "13:11", "text": "They moved on."],
+            ],
+        ]
+        let notes = try GeminiNotesWriter.notes(
+            from: GeminiNotesWriter.merged(parts: [one, two], closing: [:], starts: [0, 765]), transcript: transcript)
+        XCTAssertEqual(notes.details?.map(\.topic), ["Meridyan Tooling financing", "Next deal"])
+        XCTAssertEqual(notes.details?.first?.text, "Dana Whitfield asked for the term sheet to go out. Jordan Carver agreed to reach out.")
+        XCTAssertEqual(notes.actionItems.count, 2)
+        XCTAssertTrue(notes.actionItems[0].hasPrefix("Dana Whitfield: Send the revised"))
+    }
+
+    func testANameEveryKeyTermOpensWithIsTakenOff() {
+        let labels = ["Project Meridyan Owner background", "Project Meridyan equity roll", "Project Meridyan lease term",
+                      "Project Meridyan pending bid", "Project Meridyan add-on pipeline", "Not covered"]
+        let out = GeminiNotesWriter.withoutSharedPrefix(labels.map { ["label": $0, "value": "x"] }).compactMap { $0["label"] as? String }
+        XCTAssertEqual(out, ["Owner background", "Equity roll", "Lease term", "Pending bid", "Add-on pipeline", "Not covered"])
+        // Several companies: the names stay.
+        let mixed = ["Meridyan EBITDA", "Meridyan revenue", "Carver Castings EBITDA", "Carver Castings bid", "Whitfield price"]
+        XCTAssertEqual(GeminiNotesWriter.withoutSharedPrefix(mixed.map { ["label": $0, "value": "x"] }).compactMap { $0["label"] as? String }, mixed)
+    }
+
+    func testMisheardFinanceTermsAreCorrected() {
+        let fixed = Vocabulary().correct("It is a four million dollar Ubitta business and the QV is complete.")
+        XCTAssertEqual(fixed, "It is a four million dollar EBITDA business and the QoE is complete.")
+    }
+
+    /// A meeting of colleagues keeps only key terms with a figure, and a decision that only
+    /// restates a next step is left to the next steps.
+    func testAnInternalMeetingKeepsFiguresAndDecisionsDoNotRestateSteps() throws {
+        let about = "Jordan Carver is a director at Meridyan Capital, a private equity firm."
+        let inside = NotesBrief(recorder: "Jordan Carver", about: about, people: [
+            Person(name: "Dana Whitfield", email: "dana@meridyancap.example"), Person(name: "Lee Park", email: "lee@meridyancap.example"),
+        ])
+        XCTAssertTrue(inside.isInternal)
+        var outside = inside
+        outside.people.append(Person(name: "Tom Kim", email: "tom@veltrona.example"))
+        XCTAssertFalse(outside.isInternal)
+        XCTAssertFalse(NotesBrief(recorder: "Jordan Carver", about: nil, people: inside.people).isInternal)
+
+        let transcript = "Dana Whitfield [0:05]: The plant does 8 million of EBITDA. Gold only goes down.\nLee Park [0:30]: Let us ask the seller who runs the plant now."
+        let json: [String: Any] = [
+            "title": "t", "summary": "s",
+            "keyFacts": [["label": "Plant EBITDA", "value": "$8 million"], ["label": "Gold view", "value": "Depreciating; only goes down"]],
+            "nextSteps": [["owner": "The group", "action": "Ask the seller who runs the plant now"]],
+            "decisions": ["The group decided to ask the seller who runs the plant now.", "The group decided to hold the offer."],
+            "details": [],
+        ]
+        let notes = try GeminiNotesWriter.notes(from: json, transcript: transcript, internalMeeting: true)
+        XCTAssertEqual(notes.figures, ["Plant EBITDA: $8 million"])
+        XCTAssertEqual(notes.decisions, ["The group decided to hold the offer."])
+        XCTAssertEqual(try GeminiNotesWriter.notes(from: json, transcript: transcript).figures.count, 2)
+    }
 }

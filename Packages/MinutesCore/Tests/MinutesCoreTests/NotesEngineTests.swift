@@ -541,7 +541,7 @@ final class NotesCleaningTests: XCTestCase {
         let kept = NotesEngine.verified(figures: [
             "20 million: revenue target",
             "4.9 million: EBITDA target",
-            "36 million: price mentioned for Ferguson",      // never said
+            "36 million: price mentioned for Larkfield",      // never said
             "425: weekly target",
             "400,005,000: weekly predictability",            // garbled
             "LOI due next week",                             // no number: kept

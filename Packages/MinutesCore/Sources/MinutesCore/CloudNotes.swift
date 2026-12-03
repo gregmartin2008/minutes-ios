@@ -37,6 +37,21 @@ public struct NotesBrief: Equatable, Sendable {
         self.people = people
     }
 
+    /// True when every invited person's address is at the recorder's own firm: the invitations
+    /// share one domain, and the line about the recorder names that domain or the firm it stands
+    /// for ("larkfield.example", or "Larkfield Capital" for larkfieldcap.example).
+    public var isInternal: Bool {
+        let domains = Set(people.compactMap { p -> String? in
+            guard let email = p.email, let at = email.lastIndex(of: "@") else { return nil }
+            return email[email.index(after: at)...].lowercased()
+        })
+        guard domains.count == 1, let domain = domains.first, let about, !about.isEmpty,
+              !people.contains(where: { ($0.email ?? "").isEmpty && ($0.company ?? "").isEmpty == false }) else { return false }
+        let label = domain.split(separator: ".").first.map(String.init) ?? domain
+        let squeezed = about.lowercased().filter(\.isLetter)
+        return about.lowercased().contains(domain) || (label.count >= 5 && squeezed.contains(label.filter(\.isLetter)))
+    }
+
     /// "Jordan Carver (meridyancap.example), Steve (veltrona.example), Lee Park" — one entry per person,
     /// with the company when known, else the domain of their address.
     public var peopleLine: String {
@@ -177,7 +192,9 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             for attempt in 1...2 {
                 do {
                     let json = try await generateOnce(prompt: prompt, schema: Self.schema, model: first, timeout: firstTimeout)
-                    var notes = try Self.notes(from: json, transcript: transcript)
+                    var notes = try Self.notes(
+                        from: json, transcript: transcript, names: Self.names(title: title, spellings: spellings, brief: brief),
+                        internalMeeting: brief.isInternal)
                     notes.writer = Self.displayName(first)
                     return await withCommitments(notes, transcript: transcript, model: first)
                 } catch is CancellationError {
@@ -194,7 +211,9 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             }
         }
         let json = try await generate(prompt: prompt, schema: Self.schema)
-        var notes = try Self.notes(from: json, transcript: transcript)
+        var notes = try Self.notes(
+                        from: json, transcript: transcript, names: Self.names(title: title, spellings: spellings, brief: brief),
+                        internalMeeting: brief.isInternal)
         notes.writer = name
         return await withCommitments(notes, transcript: transcript, model: model)
     }
@@ -235,9 +254,282 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         }
     }
 
+    /// The names the notes may write that the transcript may not hold as said: the meeting's
+    /// title, the people invited with their firms and email domains, and the spellings to keep.
+    static func names(title: String?, spellings: [String], brief: NotesBrief) -> [String] {
+        var out = spellings
+        if let title { out.append(title) }
+        for p in brief.people {
+            out.append(p.name)
+            if let company = p.company { out.append(company) }
+            if let email = p.email, let at = email.firstIndex(of: "@") { out.append(String(email[email.index(after: at)...])) }
+        }
+        if let about = brief.about { out.append(about) }
+        return out
+    }
+
+    // MARK: A long meeting in parts
+
+    /// One stretch of a long meeting, written up on its own.
+    struct NotesPart: Equatable {
+        var index: Int
+        var count: Int
+        var fromMinute: Int
+        var toMinute: Int
+        var transcript: String
+        /// When this part's first line was said, in seconds.
+        var startSeconds: Double = 0
+        /// The last lines of the part before, so a discussion cut by the split keeps its subject.
+        var before: String = ""
+
+        /// What the writer is given: this part, opened by the lines before it when there are any.
+        var transcriptWithContext: String {
+            before.isEmpty ? transcript : "(earlier, for context only)\n\(before)\n(this part starts here)\n\(transcript)"
+        }
+    }
+
+    /// A long transcript cut at line breaks into stretches of about fifteen minutes; nothing for a
+    /// meeting under half an hour. A model small enough for a desktop graphics card writes the
+    /// first forty minutes of an hour well and skims the rest; given a quarter hour at a time it
+    /// covers all of it.
+    static func parts(of transcript: String) -> [NotesPart] {
+        guard let minutes = Self.minutes(of: transcript), minutes >= 30 else { return [] }
+        let lines = transcript.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+        let count = min(8, max(2, Int((Double(minutes) / 15).rounded())))
+        guard lines.count >= count * 2 else { return [] }
+        let words = lines.map { $0.split(separator: " ").count }
+        let total = words.reduce(0, +)
+        var out: [[String]] = [[]]
+        var running = 0
+        for (line, n) in zip(lines, words) {
+            if out.count < count, running >= total * out.count / count, !out[out.count - 1].isEmpty { out.append([]) }
+            out[out.count - 1].append(line)
+            running += n
+        }
+        func minute(_ line: String) -> Int? {
+            guard let open = line.firstIndex(of: "["), let close = line[open...].firstIndex(of: "]") else { return nil }
+            return Self.seconds(String(line[line.index(after: open)..<close])).map { Int($0 / 60) }
+        }
+        return out.enumerated().map { i, chunk in
+            // About 300 words from the end of the part before.
+            var before: [String] = []
+            if i > 0 {
+                var count = 0
+                for line in out[i - 1].reversed() {
+                    before.insert(line, at: 0)
+                    count += line.split(separator: " ").count
+                    if count >= 300 { break }
+                }
+            }
+            let first = chunk.lazy.compactMap { line -> Double? in
+                guard let open = line.firstIndex(of: "["), let close = line[open...].firstIndex(of: "]") else { return nil }
+                return Self.seconds(String(line[line.index(after: open)..<close]))
+            }.first ?? 0
+            return NotesPart(
+                index: i + 1, count: out.count,
+                fromMinute: chunk.lazy.compactMap(minute).first ?? 0,
+                toMinute: chunk.reversed().lazy.compactMap(minute).first.map { $0 + 1 } ?? minutes,
+                transcript: chunk.joined(separator: "\n"), startSeconds: first, before: before.joined(separator: "\n"))
+        }
+    }
+
+    /// Where the desktop program puts the parts' notes in the closing request.
+    static let partsMarker = "{{PARTS}}"
+
+    /// The closing request for a meeting written in parts: its title, its summary, and what an
+    /// outside party left unsaid.
+    static func closingPrompt(title: String?, brief: NotesBrief) -> String {
+        var p = """
+        You are finishing the notes of one meeting for a private equity firm. Below are the notes \
+        already written for each part of the meeting, in order, as JSON. Use only what they say. Write:
+        - title: 3 to 8 words naming the meeting's subject, no date.
+        - summary: 2 to 4 sentences. Who met about what, the most important things said across the whole \
+        meeting, and where it ended up. Specific, no filler like "met to discuss".
+        - keyFacts: the final list of terms and numbers, from the parts' keyFacts. Give each fact once. \
+        Where two labels plainly mean the same company under different names, use one name for both. \
+        Otherwise copy each label and value exactly as written: never change what a number measures \
+        (EBITDA stays EBITDA, it does not become a valuation). When people from outside the reader's firm are in the \
+        meeting, keep everything about that other side. When everyone is from the reader's own firm, \
+        keep only figures about the firm's own deals, portfolio companies and pipeline, and drop public \
+        companies in the news, stock prices, travel, hotels, game and event dates, who will attend \
+        something, meeting scheduling, and when something will be run or discussed. When the meeting covered \
+        more than one company or deal, every label names the one its figure belongs to; when it was \
+        about a single company, labels do not repeat its name. A value is a \
+        figure, not a sentence of background.
+        - nextSteps: the final list, from the parts' nextSteps. Keep every real step, each once; two \
+        entries for the same task become one. The owner is a person in the meeting or "The group"; drop \
+        a step owned by a company or by someone outside the meeting. Leave "when" empty unless a \
+        deadline was said.
+        - decisions: the final list, from the parts' decisions, each once. Only what was settled, not \
+        views or observations. Where a later part's decision replaces an earlier one on the same \
+        point (a different amount, a different structure), keep only the later one. A new or revised offer the group agreed to make is a decision.
+        - notCovered: only when the other side in the meeting is an investor, a capital partner, a family \
+        office, a lender, a seller or a company. For an investor or lender, name which of these nobody \
+        stated: the size of company they invest in; check size; control or minority; board seat and \
+        governance; industries pursued and avoided; valuation multiples and their limit; debt comfort \
+        and limit; hold period; number of such deals done; fees and carry; how early they want to see a \
+        deal and how fast they decide. For a seller or company: revenue, EBITDA and margins, growth, \
+        price or multiple, customer concentration, employees, ownership, debt, timing. Use the one list \
+        that fits the other side, never both. An item the notes answer in any form, with or without a \
+        number, is covered and is left out. Check each item against the notes one by one. An empty string when all were covered, and always an empty string \
+        when everyone in the meeting is from the reader's own firm.
+        """
+        if let recorder = brief.recorder, !recorder.isEmpty {
+            p += "\nThe notes are for \(recorder), who recorded the meeting."
+            if let about = brief.about?.trimmingCharacters(in: .whitespacesAndNewlines), !about.isEmpty { p += " \(about)" }
+        }
+        if let title, !title.isEmpty { p += "\nThe calendar calls the meeting: \(title)" }
+        p += "\n\nNotes of the parts:\n\(Self.partsMarker)"
+        return p
+    }
+
+    static let closingSchema: [String: Any] = [
+        "type": "OBJECT",
+        "properties": [
+            "title": ["type": "STRING"], "summary": ["type": "STRING"], "notCovered": ["type": "STRING"],
+            "keyFacts": ["type": "ARRAY", "items": [
+                "type": "OBJECT",
+                "properties": ["label": ["type": "STRING"], "value": ["type": "STRING"]],
+                "required": ["label", "value"],
+            ]],
+            "nextSteps": ["type": "ARRAY", "items": [
+                "type": "OBJECT",
+                "properties": ["owner": ["type": "STRING"], "action": ["type": "STRING"], "when": ["type": "STRING"]],
+                "required": ["owner", "action"],
+            ]],
+            "decisions": ["type": "ARRAY", "items": ["type": "STRING"]],
+        ],
+        "required": ["title", "summary", "keyFacts", "nextSteps", "decisions", "notCovered"],
+    ]
+
+    /// Key facts without the words nearly every label opens with ("Project Meridyan owners",
+    /// "Project Meridyan lease", …): in a meeting about one company its name on every line only
+    /// gets in the way.
+    static func withoutSharedPrefix(_ facts: [[String: Any]]) -> [[String: Any]] {
+        let labels = facts.map { ($0["label"] as? String ?? "").split(separator: " ").map(String.init) }
+        guard labels.count >= 5 else { return facts }
+        var prefix: [String] = []
+        while prefix.count < 4 {
+            let next = labels.compactMap { words -> String? in
+                guard words.count > prefix.count + 1, words.prefix(prefix.count).map({ $0.lowercased() }) == prefix else { return nil }
+                return words[prefix.count].lowercased()
+            }
+            guard let word = Dictionary(grouping: next, by: { $0 }).max(by: { $0.value.count < $1.value.count }),
+                  Double(word.value.count) >= 0.8 * Double(labels.count) else { break }
+            prefix.append(word.key)
+        }
+        guard !prefix.isEmpty else { return facts }
+        return zip(facts, labels).map { fact, words in
+            guard words.count > prefix.count, words.prefix(prefix.count).map({ $0.lowercased() }) == prefix else { return fact }
+            var out = fact
+            let rest = words.dropFirst(prefix.count).joined(separator: " ")
+            out["label"] = rest.prefix(1).uppercased() + rest.dropFirst()
+            return out
+        }
+    }
+
+    /// What a figure can be a measure of. The closing request may rename a company in a label;
+    /// it may not turn an EBITDA into a valuation.
+    static let measures = ["ebitda", "revenue", "margin", "valuation", "multiple", "price", "bid", "offer", "debt", "check", "backlog", "capex"]
+
+    /// A fact from the closing answer, with the label a part gave it put back when the closing
+    /// answer kept the value but changed what it measures.
+    static func keepingItsMeasure(_ fact: [String: Any], written: [[String: Any]]) -> [String: Any] {
+        func tidy(_ value: Any?) -> String { (value as? String ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines) }
+        let label = tidy(fact["label"])
+        guard let original = written.first(where: { tidy($0["value"]) == tidy(fact["value"]) && !tidy($0["value"]).isEmpty }) else { return fact }
+        let was = tidy(original["label"])
+        let changed = Self.measures.contains { was.contains($0) != label.contains($0) }
+        return changed ? original : fact
+    }
+
+    /// Key facts with a repeat removed: the same numbers under nearly the same label, which is
+    /// what two parts make of one stretch of the meeting.
+    static func withoutRepeatedFacts(_ facts: [[String: Any]]) -> [[String: Any]] {
+        func parts(_ fact: [String: Any]) -> (words: Set<String>, numbers: Set<String>) {
+            let text = "\(fact["label"] as? String ?? "") \(fact["value"] as? String ?? "")".lowercased()
+            let words = text.split(whereSeparator: { !$0.isLetter }).filter { $0.count >= 4 }.map { String($0.prefix(4)) }
+            return (Set(words), Set(NotesEngine.numbers(text)))
+        }
+        var kept: [(fact: [String: Any], words: Set<String>, numbers: Set<String>)] = []
+        for fact in facts {
+            let p = parts(fact)
+            let repeated = kept.contains { k in
+                let smaller = min(k.words.count, p.words.count)
+                guard smaller >= 2, !p.numbers.isEmpty, !k.numbers.isEmpty else { return false }
+                guard p.numbers.isSubset(of: k.numbers) || k.numbers.isSubset(of: p.numbers) else { return false }
+                return Double(k.words.intersection(p.words).count) / Double(smaller) >= 0.7
+            }
+            if !repeated { kept.append((fact, p.words, p.numbers)) }
+        }
+        return kept.map(\.fact)
+    }
+
+    /// The parts' notes and the closing answer as one set of notes, in the shape `notes(from:)` reads.
+    static func merged(parts: [[String: Any]], closing: [String: Any], starts: [Double] = []) -> [String: Any] {
+        func all(_ key: String) -> [Any] { parts.flatMap { $0[key] as? [Any] ?? [] } }
+        /// The closing answer's list when it gave one; the parts' own otherwise.
+        func final(_ key: String) -> [Any]? {
+            guard let list = closing[key] as? [Any], !list.isEmpty else { return nil }
+            return list
+        }
+        let written = all("keyFacts").compactMap { $0 as? [String: Any] }
+        var facts = ((final("keyFacts") ?? written).compactMap { $0 as? [String: Any] })
+            .filter { ($0["label"] as? String ?? "").lowercased() != "not covered" }
+            .map { fact in Self.keepingItsMeasure(fact, written: written) }
+        facts = Self.withoutSharedPrefix(Self.withoutRepeatedFacts(facts))
+        let missing = (closing["notCovered"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !missing.isEmpty { facts.append(["label": "Not covered", "value": missing]) }
+        let summary = (closing["summary"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            ?? parts.compactMap { $0["summary"] as? String }.joined(separator: " ")
+        // A part is shown the last lines of the part before and sometimes writes them up again:
+        // an entry that starts before its own part began is that repeat.
+        var details: [Any] = []
+        for (i, part) in parts.enumerated() {
+            for entry in part["details"] as? [[String: Any]] ?? [] {
+                if i > 0, i < starts.count, let start = (entry["start"] as? String).flatMap(Self.seconds), start < starts[i] - 20 { continue }
+                // A subject cut by the split comes back from both parts under one heading: one entry.
+                func heading(_ e: Any?) -> String { ((e as? [String: Any])?["topic"] as? String ?? "").lowercased().trimmingCharacters(in: .whitespaces) }
+                if var last = details.last as? [String: Any], !heading(last).isEmpty, heading(last) == heading(entry) {
+                    last["text"] = [last["text"] as? String ?? "", entry["text"] as? String ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+                    details[details.count - 1] = last
+                    continue
+                }
+                details.append(entry)
+            }
+        }
+        Log.shared.info(
+            "notes in parts: key terms \(written.count) from the parts, \(final("keyFacts")?.count ?? -1) from the closing; "
+                + "next steps \(all("nextSteps").count) and \(final("nextSteps")?.count ?? -1); "
+                + "decisions \(all("decisions").count) and \(final("decisions")?.count ?? -1) (-1: the closing gave none)")
+        var out: [String: Any] = [
+            "summary": summary,
+            "keyFacts": facts,
+            "nextSteps": final("nextSteps") ?? all("nextSteps"),
+            "decisions": Self.withoutRepeatedSteps((final("decisions") ?? all("decisions")).compactMap { $0 as? String }),
+            "openQuestions": all("openQuestions"),
+            "details": details,
+            "speakerNames": all("speakerNames"),
+        ]
+        if let title = (closing["title"] as? String) ?? (parts.first?["title"] as? String) { out["title"] = title }
+        return out
+    }
+
+    /// How long the meeting ran, from the last time stamp in the transcript.
+    static func minutes(of transcript: String) -> Int? {
+        for line in transcript.split(separator: "\n").reversed() {
+            guard let open = line.firstIndex(of: "["), let close = line[open...].firstIndex(of: "]") else { continue }
+            let seconds = Self.seconds(String(line[line.index(after: open)..<close]))
+            if let seconds { return Int((seconds / 60).rounded()) }
+        }
+        return nil
+    }
+
     // MARK: Prompt and schema
 
-    static func prompt(transcript: String, title: String?, spellings: [String], brief: NotesBrief = NotesBrief()) -> String {
+    static func prompt(
+        transcript: String, title: String?, spellings: [String], brief: NotesBrief = NotesBrief(), part: NotesPart? = nil
+    ) -> String {
         var p = """
         You write meeting notes for a private equity firm from a transcript. Each transcript line is \
         "Name [m:ss]: what they said"; the names are the people in the meeting (a "Speaker N" is a \
@@ -246,26 +538,73 @@ public struct GeminiNotesWriter: CloudNotesWriting {
 
         Rules:
         - Use only what the transcript says. Never add a number, name or fact that is not in it, and \
-        keep every number, date and name exactly as said.
+        keep every number, date and name exactly as said. Never change a unit: "a dollar" stays a \
+        dollar, not a million dollars. Write money as "$4.2 million", with the dollar sign and the word. \
+        Call something a deal, a company or a project only if the transcript does; a book the group is \
+        reading is a book.
+        - Keep companies apart. When the talk moves to another deal or company, what is said next belongs \
+        to that one, not to the one before. Call a company by the name the transcript uses for it. Only when the transcript never gives it a \
+        usable name, call it by what it does ("the fastener distributor"); do not borrow a name \
+        mentioned nearby.
         - summary: 2 to 4 sentences. Who met about what, the one or two most important things each side \
         said, and where it ended up. Specific, no filler like "met to discuss".
+        - keyFacts: the terms and numbers the reader will look up later, one per entry, as a short \
+        label and its value ("Control equity check", "$20 million to $60 million per deal"). This is \
+        the most important list: go through the whole transcript for it and leave out nothing that was stated. \
+        When people from outside the reader's own firm are in the meeting, the list is about that other \
+        side only: what they said about themselves, their firm, their money and their company. The reader \
+        already knows their own firm, so nothing the reader's side said to introduce itself (its history, \
+        team, deal count, what it looks for) goes in this list. \
+        When the other side is an investor, a capital partner, a family office or a lender, give every \
+        one of these that was said, each as its own entry: who they are and whose money it is; the size \
+        of company they invest in (revenue or EBITDA); check size, for each kind of deal they do; control \
+        or minority, and whether they need a majority; the board seat and governance they require; \
+        industries they pursue, and industries they avoid; the valuation multiples they pay and their \
+        limit; the debt they are comfortable with and their limit; hold period; how many such deals they \
+        have done; fees, carry and how a sponsor is paid; how early they want to see a deal and how fast \
+        they decide. When the other side is a seller or a company: revenue, EBITDA and margins, growth, \
+        the price or multiple asked or offered, customer concentration, employees, ownership, debt and \
+        timing. When everyone in the meeting is from the reader's own firm, it is an internal meeting: \
+        give the figures, dates and terms discussed about each deal, portfolio company and plan, with the \
+        company's name in the label. Only what bears on the firm's own deals and companies: nothing about \
+        public companies in the news, stock prices, who will attend what, or small talk. Write each amount with \
+        the unit the speaker meant ("20 to 60" said about check sizes is "$20 million to $60 million"); \
+        when the unit is not clear, keep the words as said. Only when the other side is an investor, \
+        lender, seller or company, finish with one entry labeled "Not covered" whose value names the \
+        items nobody stated, so the reader knows what to ask next. An item that was asked about and got an \
+        answer without a number is covered: give that answer as its own entry ("Asking price: none \
+        named; the sellers want offers first"). A figure the reader's side states about the other \
+        side's company and nobody corrects ("so this is a $4 million EBITDA business") is a key fact \
+        too. Take the uncovered items from the one list above that \
+        fits the other side, the investor and lender list or the seller and company list, never from both; check every item above one \
+        by one for it, and leave that entry out when all were covered. Give a condition with the term it \
+        belongs to ("Board seat: wanted when they hold more than a quarter of the equity"). An internal meeting never has a "Not covered" entry.
         - nextSteps: only concrete things a named person committed to do after the meeting (send, \
         schedule, introduce, review, revise, submit, call). Owner is the person's name as in the \
         transcript; "The group" when everyone. Include the deadline if one was said. An agreement to \
         talk again, reconnect or follow up by some date is a next step, and so is something a person \
-        offered to send. Not opinions, not things done during the meeting, not "continue to". Usually 0 to 8.
+        offered to send. Not opinions, not things done during the meeting, not "continue to". The owner \
+        is a person, never a company; something an outside party is expected to send is not a next step. \
+        Leave "when" empty if no deadline was said. Go through \
+        the whole transcript for these, to the last line; a long meeting can have a dozen or more.
         - decisions: only what the people settled between them: a price, a plan, an option chosen, or \
         to hold off for now and revisit later. \
         One short sentence each. Not one person's view, and not one person's promise to do something \
-        after the meeting, which belongs in nextSteps. Usually 0 to 5.
+        after the meeting, which belongs in nextSteps. When the group moved from one position to \
+        another, only where it ended up is a decision. Usually 0 to 5.
         - openQuestions: what someone asked or raised that was left without an answer by the end, and \
         matters for what happens next. One short sentence each, naming who needs to answer when that \
         was clear. Not questions that were answered in the meeting. Usually 0 to 5.
-        - details: the meeting part by part, in order, one entry per topic (typically 5 to 12 for an \
-        hour). Each has a heading of 3 to 8 words, the start time of that part copied from the transcript \
-        ("12:43"), and a paragraph of 3 to 7 sentences stating the substance: what each person said as \
+        - details: the meeting part by part, in order, one entry per topic: about one for every four \
+        or five minutes of meeting, so an hour has 12 to 16. Cover the whole meeting through its last \
+        minutes with the same care as the start; the last entry begins near the end of the transcript. \
+        Every deal, company or project discussed gets its own entry, however briefly it came up. \
+        Each has a heading of 3 to 8 words, the start time of that part copied from the transcript \
+        ("12:43"), and a paragraph of 2 to 6 sentences stating the substance: what each person said as \
         fact, with the numbers. No quotes, no bullet points, no "X asked and Y responded" play-by-play. \
-        Small talk gets one sentence at most, or nothing.
+        Small talk, jokes and news of the day get one sentence at most, or nothing. Give the most room to what the other side said \
+        about itself, with every number it gave; the reader's own firm describing itself gets two or \
+        three sentences in all, since the reader knows it.
         - speakerNames: only for voices the transcript calls "Speaker 1", "Speaker 2" and so on, and only \
         when the transcript itself shows who that voice is: they say their own name, or someone \
         addresses them by name and that voice answers next. Give the label, the name as spoken, and \
@@ -273,6 +612,20 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         most meetings have none.
         - title: 3 to 8 words naming the meeting's subject, no date.
         """
+        if let part {
+            let length = max(1, part.toMinute - part.fromMinute)
+            p += "\nThis transcript is part \(part.index) of \(part.count) of one meeting, from about minute \(part.fromMinute) to minute \(part.toMinute). "
+                + "Write notes for this part only, through its last line. details has about \(max(2, length / 5)) to \(max(3, length / 3)) entries. "
+                + "summary is two sentences on what this part covered. keyFacts has at most 8 entries, the figures that matter most, "
+                + "and no \"Not covered\" entry; that is added later."
+            if !part.before.isEmpty {
+                p += "\nThe transcript below opens with the last lines of the part before, between the marks "
+                    + "\"(earlier, for context only)\" and \"(this part starts here)\". They are already written up: use them only to know "
+                    + "which company or subject is being discussed when this part begins, call it by the same name, and write nothing about them."
+            }
+        } else if let minutes = Self.minutes(of: transcript), minutes >= 20 {
+            p += "\nThis meeting runs about \(minutes) minutes, so details has about \(max(5, minutes / 5)) to \(max(7, minutes / 4)) entries, the last one starting in its final minutes."
+        }
         if let recorder = brief.recorder, !recorder.isEmpty {
             p += "\nThe notes are for \(recorder), who recorded the meeting."
             if let about = brief.about?.trimmingCharacters(in: .whitespacesAndNewlines), !about.isEmpty { p += " \(about)" }
@@ -282,6 +635,8 @@ public struct GeminiNotesWriter: CloudNotesWriting {
                 + "The other participants are the other side: a seller, a lender, an investor or an advisor. "
                 + "Get the sides right: \(recorder)'s firm is the one making the offer, lending or investing unless the transcript plainly says otherwise, "
                 + "and is never called the seller when it is buying. A firm named in the meeting's title is not necessarily the firm the other participants are from."
+            p += "\nThe reader is \(recorder), so \"the reader's own firm\" is \(recorder)'s firm and \"the other side\" is everyone else. "
+                + "When the other side is in the meeting, keyFacts holds nothing \(recorder)'s firm said to introduce itself."
         }
         if let title, !title.isEmpty { p += "\nThe meeting was named \"\(title)\"; keep that as the title unless it is only a date." }
         if !spellings.isEmpty { p += "\nSpell these exactly as written: " + spellings.prefix(60).joined(separator: ", ") + "." }
@@ -299,6 +654,11 @@ public struct GeminiNotesWriter: CloudNotesWriting {
                 "properties": ["owner": ["type": "STRING"], "action": ["type": "STRING"], "when": ["type": "STRING"]],
                 "required": ["owner", "action"],
             ]],
+            "keyFacts": ["type": "ARRAY", "items": [
+                "type": "OBJECT",
+                "properties": ["label": ["type": "STRING"], "value": ["type": "STRING"]],
+                "required": ["label", "value"],
+            ]],
             "decisions": ["type": "ARRAY", "items": ["type": "STRING"]],
             "openQuestions": ["type": "ARRAY", "items": ["type": "STRING"]],
             "speakerNames": ["type": "ARRAY", "items": [
@@ -312,7 +672,7 @@ public struct GeminiNotesWriter: CloudNotesWriting {
                 "required": ["topic", "text"],
             ]],
         ],
-        "required": ["title", "summary", "nextSteps", "decisions", "details"],
+        "required": ["title", "summary", "keyFacts", "nextSteps", "decisions", "details"],
     ]
 
     /// A "decision" that is really one speaker promising to do something ("Jordan Carver will add
@@ -340,6 +700,53 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         return nil
     }
 
+    /// Decisions without those that only restate a next step ("The group decided to ask the
+    /// seller who runs the plant" beside the step "Ask the seller who runs the plant").
+    static func withoutRestatedSteps(_ decisions: [String], steps: [String]) -> [String] {
+        func words(_ text: String) -> Set<String> {
+            Set(text.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).filter { $0.count >= 4 }.map { String($0.prefix(4)) })
+        }
+        let stepWords = steps.map { step in words(step.range(of: ": ").map { String(step[$0.upperBound...]) } ?? step) }.filter { $0.count >= 3 }
+        return decisions.filter { decision in
+            let d = words(decision)
+            return !stepWords.contains { s in Double(s.intersection(d).count) / Double(s.count) >= 0.8 }
+        }
+    }
+
+    /// What the writer puts for a deadline when none was said.
+    static let noDeadline: Set<String> = [
+        "not specified", "unspecified", "none", "n/a", "na", "tbd", "pending", "unknown", "no deadline",
+        "not stated", "not mentioned", "not given", "not said",
+    ]
+
+    /// Next steps with one person's repeated step removed. The writer sometimes gives the same
+    /// step twice in different words ("Send Dana the signed letter" and "sending the
+    /// signed letter to Dana"); the first, which carries any deadline, stays.
+    static func withoutRepeatedSteps(_ steps: [String]) -> [String] {
+        func parts(_ step: String) -> (owner: String, words: Set<String>) {
+            let owner = step.range(of: ": ").map { String(step[..<$0.lowerBound]).lowercased() } ?? ""
+            var action = step.range(of: ": ").map { String(step[$0.upperBound...]) } ?? step
+            if action.hasSuffix(")"), let open = action.range(of: " (", options: .backwards) { action = String(action[..<open.lowerBound]) }
+            let words = action.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+                .filter { $0.count >= 4 }.map { String($0.prefix(4)) }
+            return (owner, Set(words))
+        }
+        var kept: [(text: String, owner: String, words: Set<String>)] = []
+        for step in steps {
+            let p = parts(step)
+            let repeated = kept.contains { k in
+                let smaller = min(k.words.count, p.words.count)
+                guard smaller >= 3 else { return false }
+                let shared = Double(k.words.intersection(p.words).count) / Double(smaller)
+                // One person's step in two wordings, or the very same task given to two people
+                // by two parts of the meeting (the first is kept).
+                return k.owner == p.owner ? shared >= 0.7 : (smaller >= 5 && shared >= 0.85)
+            }
+            if !repeated { kept.append((step, p.owner, p.words)) }
+        }
+        return kept.map(\.text)
+    }
+
     /// The speaker names in a transcript as `Render.cloudTranscript` writes them.
     static func speakers(in lines: [String]) -> Set<String> {
         Set(lines.compactMap { line in
@@ -351,10 +758,21 @@ public struct GeminiNotesWriter: CloudNotesWriting {
 
     /// The model's JSON as notes. Numbers in the details are checked against the transcript as
     /// with the on-device model: a sentence citing a figure that was never said is dropped.
-    static func notes(from json: [String: Any], transcript: String) throws -> MeetingNotes {
+    ///
+    /// `names` are the meeting's title, the invited people and firms, and the spellings to keep.
+    /// A number inside one of them ("1847 Partners", "Route 9 Partners") is part of a name and not
+    /// a figure, so a sentence naming that firm is not thrown out because nobody said the number.
+    ///
+    /// `internalMeeting`: everyone is from the recorder's own firm. The key terms of such a
+    /// meeting keep only entries with a figure in them; an outside party's criteria in words
+    /// ("Control: minority or majority") matter, a colleague's view of the news does not.
+    static func notes(
+        from json: [String: Any], transcript: String, names: [String] = [], internalMeeting: Bool = false
+    ) throws -> MeetingNotes {
         guard let summary = json["summary"] as? String else { throw CloudNotesError(status: 0, message: "Gemini returned no summary.") }
         let lines = transcript.split(separator: "\n").map(String.init)
-        let said = NotesEngine.saidNumbers(in: lines)
+        var said = NotesEngine.saidNumbers(in: lines)
+        said.formUnion(names.flatMap { NotesEngine.numbers($0) })
         let speakers = Self.speakers(in: lines)
         var next: [String] = []
         for item in json["nextSteps"] as? [[String: Any]] ?? [] {
@@ -362,6 +780,7 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             let actionText = action.trimmingCharacters(in: .whitespaces)
             var line = "\(owner.trimmingCharacters(in: .whitespaces)): \(actionText)"
             if let when = (item["when"] as? String)?.trimmingCharacters(in: .whitespaces), !when.isEmpty,
+               !Self.noDeadline.contains(when.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".()"))),
                !actionText.lowercased().contains(when.lowercased()) {
                 line += " (\(when))"
             }
@@ -374,24 +793,41 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         }
         // An open question citing a number that was never said is left out, like any other sentence.
         let open = (json["openQuestions"] as? [String] ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { q in !q.isEmpty && NotesEngine.citedNumbers(in: q, speakers: speakers).allSatisfy { said.contains($0) } }
-        var details: [NotesDetail] = []
+            .filter { q in !q.isEmpty && NotesEngine.numbersWereSaid(in: q, said: said, speakers: speakers) }
         var dropped = 0
+        // The key terms and numbers, each "Label: value". One citing a number nobody said is left out.
+        var facts: [String] = []
+        for item in json["keyFacts"] as? [[String: Any]] ?? [] {
+            let label = (item["label"] as? String ?? "").trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ":")))
+            let value = (item["value"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !label.isEmpty, !value.isEmpty else { continue }
+            let line = "\(label): \(value)"
+            if internalMeeting, !value.contains(where: \.isNumber) { continue }
+            if NotesEngine.numbersWereSaid(in: line, said: said, speakers: speakers) { facts.append(line) } else { dropped += 1 }
+        }
+        var details: [NotesDetail] = []
         for item in json["details"] as? [[String: Any]] ?? [] {
             guard let topic = item["topic"] as? String, let text = item["text"] as? String else { continue }
             let all = NotesEngine.sentences(text)
-            let kept = all.filter { s in NotesEngine.citedNumbers(in: s, speakers: speakers).allSatisfy { said.contains($0) } }
+            let kept = all.filter { s in NotesEngine.numbersWereSaid(in: s, said: said, speakers: speakers) }
             dropped += all.count - kept.count
             guard !kept.isEmpty else { continue }
             details.append(NotesDetail(topic: NotesEngine.tidyTopic(topic), text: kept.joined(separator: " "), startSeconds: Self.seconds(item["start"] as? String)))
         }
-        if dropped > 0 { Log.shared.info("notes: \(dropped) sentence(s) left out for citing a number the transcript does not have") }
+        // In the order things were said: a writer now and then goes back for something it skipped.
+        if details.allSatisfy({ $0.startSeconds != nil }) {
+            details = details.enumerated().sorted { a, b in
+                a.element.startSeconds! == b.element.startSeconds! ? a.offset < b.offset : a.element.startSeconds! < b.element.startSeconds!
+            }.map(\.element)
+        }
+        if dropped > 0 { Log.shared.info("notes: \(dropped) sentence(s) or key fact(s) left out for citing a number the transcript does not have") }
+        let steps = Self.withoutRepeatedSteps(NotesEngine.dedupe(next))
         return MeetingNotes(
             title: NotesEngine.tidyTitle(json["title"] as? String ?? ""),
             summary: summary.trimmingCharacters(in: .whitespacesAndNewlines),
-            decisions: NotesEngine.dedupe(decisions),
-            actionItems: NotesEngine.dedupe(next),
-            openQuestions: NotesEngine.dedupe(open),
+            decisions: Self.withoutRestatedSteps(NotesEngine.dedupe(decisions), steps: steps),
+            actionItems: steps,
+            openQuestions: NotesEngine.dedupe(open), figures: NotesEngine.dedupe(facts),
             skippedSections: 0, totalSections: 1,
             details: details, speakerHints: Self.hints(from: json, lines: lines, speakers: speakers))
     }

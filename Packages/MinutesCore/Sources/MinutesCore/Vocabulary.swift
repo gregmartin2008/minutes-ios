@@ -35,7 +35,7 @@ public struct Vocabulary: Codable, Equatable, Sendable {
         VocabularyTerm(term: "EBITDA", heardAs: [
             "EVITA", "EBIDA", "EBITA", "E-BITDA", "EBIT DA", "E BIT DA", "Eibit", "EIBIT", "Aibida", "eBayDA", "ebitdah", "even dah",
             "EPATA", "evitaz", "ebitop", "ibada", "eBay da", "ubita", "ubitda", "ebitah", "Ibata", "V baton", "VBit Dodds",
-            "V bit", "ebit dodds", "even dodds",
+            "V bit", "ebit dodds", "even dodds", "Ubitta", "Ubita", "Ebitta", "Ibitta",
         ]),
         VocabularyTerm(term: "McGuireWoods", heardAs: ["Maguire Woods", "Aguire Woods", "McGuire Woods", "Mcguire Woods", "Maguirewoods", "McGwire Woods"]),
         VocabularyTerm(term: "EBITDA", heardAs: ["Eibit debt", "EIBIT debt", "Aibida debt", "EBITDA debt"]),
@@ -54,7 +54,7 @@ public struct Vocabulary: Codable, Equatable, Sendable {
         VocabularyTerm(term: "mezzanine", heardAs: ["mezanine", "mezzanin"]),
         VocabularyTerm(term: "SBIC", heardAs: ["S B I C", "S.B.I.C.", "S-B-I-C"]),
         VocabularyTerm(term: "HubSpot", heardAs: ["hub spot", "Hubspot", "hub-spot"]),
-        VocabularyTerm(term: "QoE", heardAs: ["Q of E", "QofE", "Q-of-E"]),
+        VocabularyTerm(term: "QoE", heardAs: ["Q of E", "QofE", "Q-of-E", "QV"]),
         VocabularyTerm(term: "SKUs", heardAs: ["S K Us", "SKU's"]),
         VocabularyTerm(term: "cobot welder", heardAs: ["cobalt welder", "co-bot welder"]),
     ]
