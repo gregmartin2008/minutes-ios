@@ -54,7 +54,7 @@ public struct Vocabulary: Codable, Equatable, Sendable {
         VocabularyTerm(term: "mezzanine", heardAs: ["mezanine", "mezzanin"]),
         VocabularyTerm(term: "SBIC", heardAs: ["S B I C", "S.B.I.C.", "S-B-I-C"]),
         VocabularyTerm(term: "HubSpot", heardAs: ["hub spot", "Hubspot", "hub-spot"]),
-        VocabularyTerm(term: "QoE", heardAs: ["Q of E", "QofE", "Q-of-E", "QV"]),
+        VocabularyTerm(term: "QoE", heardAs: ["Q of E", "QofE", "Q-of-E", "QV", "QE"]),
         VocabularyTerm(term: "SKUs", heardAs: ["S K Us", "SKU's"]),
         VocabularyTerm(term: "cobot welder", heardAs: ["cobalt welder", "co-bot welder"]),
     ]

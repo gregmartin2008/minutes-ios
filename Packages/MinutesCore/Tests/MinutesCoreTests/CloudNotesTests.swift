@@ -587,4 +587,11 @@ final class CloudNotesTests: XCTestCase {
         XCTAssertEqual(notes.figures, ["Lease: Third party", "Not covered: Employee count"])
         XCTAssertTrue(GeminiNotesWriter.prompt(transcript: "Dana Whitfield [0:05]: Hi.", title: nil, spellings: []).contains("- otherSide:"))
     }
+
+    func testAFigureSplitByACommaIsHeardWhole() {
+        let said = NotesEngine.saidNumbers(in: ["Dana Whitfield [0:05]: We land on maybe 42, 5 and 3.5, or even 41, 5."])
+        XCTAssertTrue(NotesEngine.numbersWereSaid(in: "They expect to land at $42.5 million or $41.5 million.", said: said))
+        XCTAssertFalse(NotesEngine.numbersWereSaid(in: "They expect $43.5 million.", said: said))
+        XCTAssertEqual(Vocabulary().correct("Working capital is left to the QE people."), "Working capital is left to the QoE people.")
+    }
 }

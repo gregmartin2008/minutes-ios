@@ -999,7 +999,8 @@ public struct NotesEngine: Sendable {
                 if rest.hasPrefix(" and a half") || rest.hasPrefix(" and one half") || rest.hasPrefix(" and half") { add(value + 0.5) }
                 if rest.hasPrefix(" and a quarter") || rest.hasPrefix(" and one quarter") { add(value + 0.25) }
                 if rest.hasPrefix(" and three quarters") { add(value + 0.75) }
-                if value == value.rounded(), rest.count >= 3, rest.hasPrefix(". "), let digit = rest.dropFirst(2).first, digit.isNumber,
+                // "42, 5" too: said "forty-two five" for 42.5, written with a comma.
+                if value == value.rounded(), rest.count >= 3, rest.hasPrefix(". ") || rest.hasPrefix(", "), let digit = rest.dropFirst(2).first, digit.isNumber,
                    !(rest.dropFirst(3).first?.isNumber ?? false) {
                     add(value + Double(String(digit))! / 10)
                 }
