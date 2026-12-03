@@ -568,4 +568,23 @@ final class CloudNotesTests: XCTestCase {
         XCTAssertEqual(notes.decisions, ["The group decided to hold the offer."])
         XCTAssertEqual(try GeminiNotesWriter.notes(from: json, transcript: transcript).figures.count, 2)
     }
+
+    /// A seller is not asked about board seats and carry: the Not covered line keeps the items
+    /// that fit who the other side is.
+    func testNotCoveredKeepsTheItemsThatFitTheOtherSide() throws {
+        let mixed = "Specific revenue and EBITDA figures, debt levels, employee count, board seat requirements, hold period, fees and carry"
+        XCTAssertEqual(GeminiNotesWriter.notCovered(mixed, otherSide: "seller"), "Specific revenue and EBITDA figures, debt levels, employee count")
+        XCTAssertEqual(GeminiNotesWriter.notCovered(mixed, otherSide: "investor"), "Debt levels, board seat requirements, hold period, fees and carry")
+        XCTAssertNil(GeminiNotesWriter.notCovered(mixed, otherSide: "internal"))
+        XCTAssertEqual(GeminiNotesWriter.notCovered(mixed, otherSide: nil), mixed)
+        XCTAssertNil(GeminiNotesWriter.notCovered("hold period, fees and carry", otherSide: "seller"))
+
+        let json: [String: Any] = [
+            "title": "t", "summary": "s", "otherSide": "seller", "nextSteps": [], "decisions": [], "details": [],
+            "keyFacts": [["label": "Lease", "value": "Third party"], ["label": "Not covered", "value": "employee count, hold period, fees and carry"]],
+        ]
+        let notes = try GeminiNotesWriter.notes(from: json, transcript: "Dana Whitfield [0:05]: The building is leased from a third party.")
+        XCTAssertEqual(notes.figures, ["Lease: Third party", "Not covered: Employee count"])
+        XCTAssertTrue(GeminiNotesWriter.prompt(transcript: "Dana Whitfield [0:05]: Hi.", title: nil, spellings: []).contains("- otherSide:"))
+    }
 }

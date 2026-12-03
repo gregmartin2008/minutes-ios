@@ -151,7 +151,8 @@ def main():
         check("subject", str(msg["subject"]).startswith("Meeting notes: "), msg["subject"])
         check("no parsing defects", not msg.defects and all(not p.defects for p in msg.walk()))
         html = msg.get_body(preferencelist=("html",))
-        check("has an HTML body with the transcript", html is not None and "Transcript" in html.get_content())
+        check("has an HTML body that leaves the transcript to the document",
+              html is not None and "in the attached Word document" in html.get_content() and ">Transcript<" not in html.get_content())
         attachments = {a.get_filename(): a.get_content() for a in msg.iter_attachments()}
         document = next((v for k, v in attachments.items() if k and k.endswith("Notes and Transcript.docx")), None)
         check("one Word document attached", document is not None and len(attachments) == 1, list(attachments))

@@ -561,7 +561,9 @@ final class PipelineTests: XCTestCase {
         XCTAssertEqual(mailer.sent.count, 1)
         let email = Render.email(for: out, from: "a@b.co", to: ["a@b.co"])
         XCTAssertTrue(email.html!.contains("Notes could not be written (Apple Intelligence is turned off on this iPhone)"))
-        XCTAssertTrue(email.html!.contains("Hold the bid."))
+        XCTAssertTrue(email.html!.contains("The transcript is in the attached Word document"))
+        XCTAssertFalse(email.html!.contains("Hold the bid."))
+        XCTAssertTrue(MeetingDocumentText.paragraphs(out).map(\.text).contains { $0.contains("Hold the bid.") })
         XCTAssertEqual(email.attachments.count, 1)
     }
 

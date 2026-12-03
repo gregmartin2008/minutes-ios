@@ -151,10 +151,16 @@ public enum Render {
         m.cloudPending == true ? cloudPendingText : notesPendingText
     }
 
-    public static func notesText(_ m: Meeting) -> String {
+    /// Where the email sends its reader for everything the body leaves out.
+    public static let documentPointer = "The full notes and the transcript are in the attached Word document."
+
+    /// The notes as plain text. `brief` is the email's version: the summary and the lists,
+    /// without the part-by-part details.
+    public static func notesText(_ m: Meeting, brief: Bool = false) -> String {
         guard let n = m.shownNotes, !n.isEmpty else {
-            if m.notesPending == true { return pendingText(m) + " The full transcript follows." }
-            if let e = m.notesError { return "Notes could not be written: \(sentence(e)) The full transcript follows." }
+            let where_ = brief ? "The transcript is in the attached Word document." : "The full transcript follows."
+            if m.notesPending == true { return pendingText(m) + " " + where_ }
+            if let e = m.notesError { return "Notes could not be written: \(sentence(e)) " + where_ }
             return ""
         }
         var out: [String] = []
@@ -164,7 +170,7 @@ public enum Render {
             out += items.map { "- \($0)" }
             out.append("")
         }
-        if let details = n.details, !details.isEmpty {
+        if !brief, let details = n.details, !details.isEmpty {
             out.append("DETAILS")
             for d in details {
                 out.append(detailHeading(d))
@@ -208,6 +214,15 @@ public enum Render {
         let notes = notesText(m)
         return headerText(m, timeZone: timeZone) + "\n\n" + (notes.isEmpty ? "" : notes + "\n\n\n")
             + "TRANSCRIPT\n\n" + transcriptText(m) + "\n"
+    }
+
+    /// The email's plain-text body: the header and the high-level notes. The details and the
+    /// transcript are in the attached document, not here.
+    public static func emailText(_ m: Meeting, timeZone: TimeZone = .current) -> String {
+        let notes = notesText(m, brief: true)
+        var out = headerText(m, timeZone: timeZone) + "\n\n" + (notes.isEmpty ? "" : notes + "\n\n")
+        if m.shownNotes?.isEmpty == false { out += documentPointer + "\n" }
+        return out
     }
 
     static func sentence(_ s: String) -> String {
@@ -261,43 +276,24 @@ public enum Render {
                 for item in items { html += "<li style=\"margin:0 0 6px\">\(e(item))</li>" }
                 html += "</ul>"
             }
-            if let details = n.details, !details.isEmpty {
-                html += h2("Details")
-                for d in details {
-                    html += "<p style=\"margin:12px 0 4px\"><b>\(e(d.topic.isEmpty ? "Details" : d.topic))</b>"
-                    if let at = d.startSeconds { html += " <span style=\"color:#5A6774;font-size:13px\">\(clock(at))</span>" }
-                    html += "</p><p style=\"margin:0\">\(e(d.text))</p>"
-                }
-            }
             if let note = remark(n) {
                 html += "<p style=\"margin:14px 0 0;color:#8A5200\">\(e(note))</p>"
             }
             html += "<p style=\"margin:14px 0 0;color:#5A6774;font-size:13px\">\(e(writerLine(n))) Check names, numbers and dates against the transcript before relying on them.</p>"
+            html += "<p style=\"margin:8px 0 0;color:#5A6774;font-size:13px\">\(e(documentPointer))</p>"
         } else {
             if m.notesPending == true {
-                html += "<p style=\"margin:18px 0 0;color:#8A5200\">\(e(pendingText(m))) The full transcript is below.</p>"
+                html += "<p style=\"margin:18px 0 0;color:#8A5200\">\(e(pendingText(m))) The transcript is in the attached Word document.</p>"
             } else {
                 let why = m.notesError.map { " (" + e($0.trimmingCharacters(in: CharacterSet(charactersIn: ". "))) + ")" } ?? ""
-                html += "<p style=\"margin:18px 0 0;color:#8A5200\">Notes could not be written\(why). The full transcript is below; open Minutes to try the notes again.</p>"
+                html += "<p style=\"margin:18px 0 0;color:#8A5200\">Notes could not be written\(why). The transcript is in the attached Word document; open Minutes to try the notes again.</p>"
             }
         }
 
-        html += "<hr style=\"border:0;border-top:1px solid #D5DBE1;margin:30px 0 0\">" + h2("Transcript")
-        var gaps = m.gaps.sorted { $0.at < $1.at }[...]
-        func gapHTML(_ g: RecordingGap) -> String {
-            "<p style=\"margin:0 0 12px;color:#8A5200\">Recording paused for \(e(span(g.duration))): \(e(g.reason))</p>"
+        // A pause in the recording used to show where it fell in the transcript; say it here.
+        for g in m.gaps.sorted(by: { $0.at < $1.at }) {
+            html += "<p style=\"margin:8px 0 0;color:#8A5200\">Recording paused for \(e(span(g.duration))) at \(clock(g.at)): \(e(g.reason))</p>"
         }
-        for u in m.utterances ?? [] {
-            while let g = gaps.first, g.at <= u.start {
-                html += gapHTML(g)
-                gaps = gaps.dropFirst()
-            }
-            html += "<p style=\"margin:0 0 12px\"><b>\(e(m.displayName(for: u.speaker)))</b> "
-            html += "<span style=\"color:#5A6774;font-size:13px\">\(clock(u.start))"
-            if let note = crosstalkNote(m, u) { html += " &middot; \(e(note))" }
-            html += "</span><br>\(e(u.text))</p>"
-        }
-        for g in gaps { html += gapHTML(g) }
         html += "</div>"
         return html
     }
@@ -330,7 +326,7 @@ public enum Render {
         return EmailMessage(
             from: from, fromName: "Minutes", to: to,
             subject: "Meeting notes: \(m.title) (\(day(m.createdAt, timeZone: timeZone)))",
-            text: fullText(m, timeZone: timeZone),
+            text: emailText(m, timeZone: timeZone),
             html: emailHTML(m, timeZone: timeZone),
             attachments: attachments, date: now,
             messageID: "\(m.id).\(m.emailCount + 1).\(Int(now.timeIntervalSince1970))")

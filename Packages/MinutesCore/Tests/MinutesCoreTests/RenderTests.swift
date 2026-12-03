@@ -88,12 +88,14 @@ final class RenderTests: XCTestCase {
     func testHTMLIsEscapedEverywhere() {
         let html = Render.emailHTML(sample(), timeZone: tz)
         XCTAssertTrue(html.contains("<h1 style=\"font-size:22px;line-height:1.25;margin:0 0 4px\">Harbor Tools &lt;add-on&gt; &amp; &quot;diligence&quot;</h1>"))
-        XCTAssertTrue(html.contains("&lt;b&gt;Bold&lt;/b&gt; &amp; &quot;quotes&quot; stay literal."))
         XCTAssertFalse(html.contains("<b>Bold</b>"))
         XCTAssertTrue(html.contains("names recognized by voice"))
-        XCTAssertTrue(html.contains("talking over Greg"))
         XCTAssertTrue(html.contains("Recording paused for 2 min"))
-        XCTAssertLessThan(html.range(of: "Key points")!.lowerBound, html.range(of: ">Transcript<")!.lowerBound)
+        // The body is the high-level notes; what was said is in the attached document.
+        XCTAssertFalse(html.contains(">Transcript<"))
+        XCTAssertFalse(html.contains("stay literal."))
+        XCTAssertFalse(html.contains("talking over Greg"))
+        XCTAssertLessThan(html.range(of: "Key points")!.lowerBound, html.range(of: Render.documentPointer)!.lowerBound)
     }
 
     func testEmailAssembly() {
@@ -107,7 +109,8 @@ final class RenderTests: XCTestCase {
         XCTAssertTrue(document.contains("Speakers: Greg, Speaker 2, Speaker 3 (names recognized by voice; check them)"))
         XCTAssertTrue(document.contains("Oct 12, 2026 at 2:20 PM, 42 min"))
         XCTAssertTrue(document.contains("Late remark."))
-        XCTAssertTrue(e.text.contains("TRANSCRIPT"))
+        XCTAssertFalse(e.text.contains("TRANSCRIPT"))
+        XCTAssertTrue(e.text.hasSuffix(Render.documentPointer + "\n"))
         XCTAssertEqual(e.messageID, "\(m.id).1.1791830000")
         XCTAssertEqual(e.fromName, "Minutes")
     }
@@ -164,8 +167,12 @@ final class RenderTests: XCTestCase {
             ])
         let text = Render.notesText(m)
         XCTAssertTrue(text.hasPrefix("SUMMARY\nShort.\n\nNEXT STEPS\n- Dana: send the model\n\nDECISIONS\n- Hold the bid\n\nDETAILS\nConference debrief (1:20)\nThey compared notes on Dallas.\n\nDetails\nA part without a heading."), text)
+        // The email carries the summary and the lists, and leaves the details to the document.
+        let brief = Render.notesText(m, brief: true)
+        XCTAssertEqual(brief, "SUMMARY\nShort.\n\nNEXT STEPS\n- Dana: send the model\n\nDECISIONS\n- Hold the bid")
         let html = Render.emailHTML(m)
-        XCTAssertTrue(html.contains("<b>Conference debrief</b> <span style=\"color:#5A6774;font-size:13px\">1:20</span>"))
+        XCTAssertFalse(html.contains("Conference debrief"))
         XCTAssertTrue(html.range(of: "Next steps")! .lowerBound < html.range(of: "Decisions")!.lowerBound)
+        XCTAssertTrue(MeetingDocumentText.paragraphs(m, timeZone: tz).map(\.text).contains("They compared notes on Dallas."))
     }
 }

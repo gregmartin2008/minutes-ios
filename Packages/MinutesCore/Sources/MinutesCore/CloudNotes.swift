@@ -363,6 +363,9 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         - decisions: the final list, from the parts' decisions, each once. Only what was settled, not \
         views or observations. Where a later part's decision replaces an earlier one on the same \
         point (a different amount, a different structure), keep only the later one. A new or revised offer the group agreed to make is a decision.
+        - otherSide: "investor" for an investor, capital partner, family office or lender; "seller" for a \
+        business owner, a company for sale or the banker or broker representing one; "internal" when \
+        everyone is from the reader's firm; "other" for anyone else.
         - notCovered: only when the other side in the meeting is an investor, a capital partner, a family \
         office, a lender, a seller or a company. For an investor or lender, name which of these nobody \
         stated: the size of company they invest in; check size; control or minority; board seat and \
@@ -387,6 +390,7 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         "type": "OBJECT",
         "properties": [
             "title": ["type": "STRING"], "summary": ["type": "STRING"], "notCovered": ["type": "STRING"],
+            "otherSide": ["type": "STRING", "enum": Self.otherSides],
             "keyFacts": ["type": "ARRAY", "items": [
                 "type": "OBJECT",
                 "properties": ["label": ["type": "STRING"], "value": ["type": "STRING"]],
@@ -426,6 +430,35 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             out["label"] = rest.prefix(1).uppercased() + rest.dropFirst()
             return out
         }
+    }
+
+    static let otherSides = ["investor", "seller", "internal", "other"]
+
+    /// Words that mark a "Not covered" item as a question for an investor or lender, and for a seller.
+    static let investorItems = ["check size", "control", "minority", "majority", "board", "governance", "industr", "hold period",
+                                "deals done", "number of such deals", "fees", "carry", "how early", "how fast", "size of compan"]
+    static let sellerItems = ["revenue", "ebitda", "margin", "growth", "customer", "employee", "headcount", "ownership", "asking price"]
+
+    /// The "Not covered" value with the other list's items taken out: a seller is not asked about
+    /// board seats and carry, an investor not about customer concentration. Nil when nothing is left
+    /// or when everyone is from the reader's own firm.
+    static func notCovered(_ value: String, otherSide: String?) -> String? {
+        guard let side = otherSide?.lowercased(), side != "other" else { return value }
+        if side == "internal" { return nil }
+        let wrong = side == "seller" ? investorItems : side == "investor" ? sellerItems : []
+        guard !wrong.isEmpty else { return value }
+        // Items are separated by commas or semicolons; "fees and carry" stays one item.
+        let items = value.split(whereSeparator: { $0 == "," || $0 == ";" }).map { $0.trimmingCharacters(in: .whitespaces) }
+        let kept = items.filter { item in
+            let low = item.lowercased()
+            return !wrong.contains { low.contains($0) }
+        }.map { item -> String in
+            // "and employee count" left at the front of a trimmed list reads better without the "and".
+            item.lowercased().hasPrefix("and ") ? String(item.dropFirst(4)) : item
+        }
+        guard !kept.isEmpty else { return nil }
+        let joined = kept.joined(separator: ", ")
+        return joined.prefix(1).uppercased() + joined.dropFirst()
     }
 
     /// What a figure can be a measure of. The closing request may rename a company in a label;
@@ -512,6 +545,7 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             "speakerNames": all("speakerNames"),
         ]
         if let title = (closing["title"] as? String) ?? (parts.first?["title"] as? String) { out["title"] = title }
+        if let side = (closing["otherSide"] as? String) ?? parts.compactMap({ $0["otherSide"] as? String }).first { out["otherSide"] = side }
         return out
     }
 
@@ -579,6 +613,10 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         fits the other side, the investor and lender list or the seller and company list, never from both; check every item above one \
         by one for it, and leave that entry out when all were covered. Give a condition with the term it \
         belongs to ("Board seat: wanted when they hold more than a quarter of the equity"). An internal meeting never has a "Not covered" entry.
+        - otherSide: who the people from outside the reader's own firm are. "investor" for an investor, \
+        capital partner, family office or lender; "seller" for a business owner, a company for sale or \
+        the banker or broker representing one; "internal" when everyone is from the reader's firm; \
+        "other" for anyone else.
         - nextSteps: only concrete things a named person committed to do after the meeting (send, \
         schedule, introduce, review, revise, submit, call). Owner is the person's name as in the \
         transcript; "The group" when everyone. Include the deadline if one was said. An agreement to \
@@ -659,6 +697,7 @@ public struct GeminiNotesWriter: CloudNotesWriting {
                 "properties": ["label": ["type": "STRING"], "value": ["type": "STRING"]],
                 "required": ["label", "value"],
             ]],
+            "otherSide": ["type": "STRING", "enum": Self.otherSides],
             "decisions": ["type": "ARRAY", "items": ["type": "STRING"]],
             "openQuestions": ["type": "ARRAY", "items": ["type": "STRING"]],
             "speakerNames": ["type": "ARRAY", "items": [
@@ -799,8 +838,14 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         var facts: [String] = []
         for item in json["keyFacts"] as? [[String: Any]] ?? [] {
             let label = (item["label"] as? String ?? "").trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ":")))
-            let value = (item["value"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            var value = (item["value"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !label.isEmpty, !value.isEmpty else { continue }
+            if label.lowercased() == "not covered" {
+                guard !internalMeeting, let rest = Self.notCovered(value, otherSide: json["otherSide"] as? String) else { continue }
+                value = rest
+                facts.append("\(label): \(value)")
+                continue
+            }
             let line = "\(label): \(value)"
             if internalMeeting, !value.contains(where: \.isNumber) { continue }
             if NotesEngine.numbersWereSaid(in: line, said: said, speakers: speakers) { facts.append(line) } else { dropped += 1 }
