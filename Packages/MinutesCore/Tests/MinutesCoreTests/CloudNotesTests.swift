@@ -594,4 +594,13 @@ final class CloudNotesTests: XCTestCase {
         XCTAssertFalse(NotesEngine.numbersWereSaid(in: "They expect $43.5 million.", said: said))
         XCTAssertEqual(Vocabulary().correct("Working capital is left to the QE people."), "Working capital is left to the QoE people.")
     }
+
+    func testNotCoveredIsLeftOutWhenNearlyEverythingIsMissing() {
+        let everything = "Revenue, EBITDA and margins, growth, price or multiple, customer concentration, employees, ownership, debt, timing"
+        XCTAssertNil(GeminiNotesWriter.notCovered(everything, otherSide: "seller"))
+        XCTAssertEqual(GeminiNotesWriter.notCovered("Growth, employees, timing", otherSide: "seller"), "Growth, employees, timing")
+        let prompt = GeminiNotesWriter.prompt(transcript: "Dana Whitfield [0:05]: Hi.", title: nil, spellings: [])
+        XCTAssertTrue(prompt.contains("is a step for that person"))
+        XCTAssertTrue(prompt.contains("spells a name out"))
+    }
 }

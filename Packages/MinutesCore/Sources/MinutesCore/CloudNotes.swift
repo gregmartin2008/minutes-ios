@@ -357,8 +357,8 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         about a single company, labels do not repeat its name. A value is a \
         figure, not a sentence of background.
         - nextSteps: the final list, from the parts' nextSteps. Keep every real step, each once; two \
-        entries for the same task become one. The owner is a person in the meeting or "The group"; drop \
-        a step owned by a company or by someone outside the meeting. Leave "when" empty unless a \
+        entries for the same task become one. The owner is a person who was in the meeting, from \
+        either side, or "The group"; drop a step owned by a company or by someone who was not there. Leave "when" empty unless a \
         deadline was said.
         - decisions: the final list, from the parts' decisions, each once. Only what was settled, not \
         views or observations. Where a later part's decision replaces an earlier one on the same \
@@ -457,6 +457,9 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             item.lowercased().hasPrefix("and ") ? String(item.dropFirst(4)) : item
         }
         guard !kept.isEmpty else { return nil }
+        // Nearly the whole list missing means the meeting was not that kind of conversation (a
+        // follow-up on terms, say, where the basics are long known): the line would only be noise.
+        if kept.count >= 7 { return nil }
         let joined = kept.joined(separator: ", ")
         return joined.prefix(1).uppercased() + joined.dropFirst()
     }
@@ -573,7 +576,9 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         Rules:
         - Use only what the transcript says. Never add a number, name or fact that is not in it, and \
         keep every number, date and name exactly as said. Never change a unit: "a dollar" stays a \
-        dollar, not a million dollars. Write money as "$4.2 million", with the dollar sign and the word. \
+        dollar, not a million dollars. Keep the words that bound a number: "20 million plus" is \
+        "$20 million or more", not a range the speaker did not give. When someone spells a name out \
+        letter by letter, use that spelling for it everywhere. Write money as "$4.2 million", with the dollar sign and the word. \
         Call something a deal, a company or a project only if the transcript does; a book the group is \
         reading is a book.
         - Keep companies apart. When the talk moves to another deal or company, what is said next belongs \
@@ -621,8 +626,10 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         schedule, introduce, review, revise, submit, call). Owner is the person's name as in the \
         transcript; "The group" when everyone. Include the deadline if one was said. An agreement to \
         talk again, reconnect or follow up by some date is a next step, and so is something a person \
-        offered to send. Not opinions, not things done during the meeting, not "continue to". The owner \
-        is a person, never a company; something an outside party is expected to send is not a next step. \
+        offered to send. Not opinions, not things done during the meeting, not "continue to". That includes \
+        what a person from the other side said they would send, find out or show ("happy to show you \
+        the pipeline reports" is a step for that person), and an introduction or meeting someone \
+        offered to set up. The owner is a person who was in the meeting, by name, never a company. \
         Leave "when" empty if no deadline was said. Go through \
         the whole transcript for these, to the last line; a long meeting can have a dozen or more.
         - decisions: only what the people settled between them: a price, a plan, an option chosen, or \
