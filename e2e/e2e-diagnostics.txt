@@ -1,0 +1,31 @@
+Minutes diagnostics
+Minutes 1.49, arm64, iOS 26.5, 7168 MB RAM, bundle app.minutes.recorder
+models ready: true, mail configured: true, voices: 0, meetings: 1
+language model: available
+- A9386D53 done/finished 115s speakers=5 assemble=0s email=0s separateSpeakers=35s transcribe=17s writeNotes=3s Apple's language model couldn't write the notes: it reported an error Minutes doesn't recognize.
+
+--- log ---
+2026-12-04 00:10:50.869 [info] launch: Minutes 1.49, arm64, iOS 26.5, 7168 MB RAM, bundle app.minutes.recorder
+2026-12-04 00:10:51.008 [info] calendar: on, access not asked yet
+2026-12-04 00:10:51.157 [info] app came to the foreground
+2026-12-04 00:11:24.794 [info] transcription model (processor) ready in 32.3s (files 32.2s, load 0.1s; Preprocessor 0s, Encoder 6s, Decoder 0s, JointDecisionv3 0s, Preprocessor 0s, Encoder 4s, Decoder 0s, JointDecisionv3 0s; caches 2336 MB, newest 0 min ago)
+2026-12-04 00:11:33.535 [info] speaker-separation models ready in 8.7s
+2026-12-04 00:11:38.191 [info] transcription model warmed up in 4.6s
+2026-12-04 00:11:38.194 [info] speech models downloaded
+2026-12-04 00:11:38.596 [info] imported 115s of audio as meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6
+2026-12-04 00:11:40.429 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: starting separateSpeakers
+2026-12-04 00:12:15.253 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: finished separateSpeakers in 34.8s
+2026-12-04 00:12:15.253 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: starting transcribe
+2026-12-04 00:12:32.281 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: finished transcribe in 17.0s
+2026-12-04 00:12:32.282 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: starting assemble
+2026-12-04 00:12:32.590 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: voice levels Speaker 1 -17 dBFS, Speaker 2 -20 dBFS, Speaker 3 -18 dBFS, Speaker 4 -18 dBFS, Speaker 5 -18 dBFS; room floor -59 dBFS
+2026-12-04 00:12:32.593 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: finished assemble in 0.3s
+2026-12-04 00:12:32.594 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: starting writeNotes
+2026-12-04 00:12:35.683 [error] language model error: Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 "(null)" UserInfo={NSMultipleUnderlyingErrorsKey=(
+    "Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 \"(null)\" UserInfo={NSMultipleUnderlyingErrorsKey=(\n    \"Error Domain=ModelManagerServices.ModelManagerError Code=1026 \\\"(null)\\\" UserInfo={NSMultipleUnderlyingErrorsKey=(\\n)}\"\n)}"
+)}
+2026-12-04 00:12:35.694 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: finished writeNotes in 3.1s
+2026-12-04 00:12:35.694 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: starting email
+2026-12-04 00:12:35.981 [info] mail accepted by 127.0.0.1: 2.0.0 OK queued
+2026-12-04 00:12:35.983 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6: finished email in 0.3s
+2026-12-04 00:12:35.998 [info] meeting A9386D53-04EA-4758-BBDC-C8A44CA14CE6 ended run as done at finished
