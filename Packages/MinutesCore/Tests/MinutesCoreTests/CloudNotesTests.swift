@@ -555,17 +555,27 @@ final class CloudNotesTests: XCTestCase {
         XCTAssertFalse(outside.isInternal)
         XCTAssertFalse(NotesBrief(recorder: "Jordan Carver", about: nil, people: inside.people).isInternal)
 
-        let transcript = "Dana Whitfield [0:05]: The plant does 8 million of EBITDA. Gold only goes down.\nLee Park [0:30]: Let us ask the seller who runs the plant now."
+        let transcript = "Dana Whitfield [0:05]: The plant does 8 million of EBITDA. Gold only goes down.\nLee Park [0:30]: Let us ask the seller who runs the plant and handles customer pricing, and submit the Larkfield offer today."
         let json: [String: Any] = [
             "title": "t", "summary": "s",
             "keyFacts": [["label": "Plant EBITDA", "value": "$8 million"], ["label": "Gold view", "value": "Depreciating; only goes down"]],
-            "nextSteps": [["owner": "The group", "action": "Ask the seller who runs the plant now"]],
-            "decisions": ["The group decided to ask the seller who runs the plant now.", "The group decided to hold the offer."],
+            "nextSteps": [
+                ["owner": "The group", "action": "Ask the seller who runs the plant and handles customer pricing"],
+                ["owner": "Dana Whitfield", "action": "Submit the Larkfield offer", "when": "today"],
+                ["owner": "Dana Whitfield", "action": "Submit the Larkfield Tooling offer as it is"],
+            ],
+            "decisions": [
+                "The group decided to ask the seller who runs the plant and handles customer pricing.",
+                "The group decided to hold the offer.", "The group decided to submit the Larkfield offer as structured.",
+            ],
             "details": [],
         ]
         let notes = try GeminiNotesWriter.notes(from: json, transcript: transcript, internalMeeting: true)
         XCTAssertEqual(notes.figures, ["Plant EBITDA: $8 million"])
-        XCTAssertEqual(notes.decisions, ["The group decided to hold the offer."])
+        XCTAssertEqual(notes.decisions, ["The group decided to hold the offer.", "The group decided to submit the Larkfield offer as structured."])
+        XCTAssertEqual(notes.actionItems, [
+            "The group: Ask the seller who runs the plant and handles customer pricing", "Dana Whitfield: Submit the Larkfield offer (today)",
+        ])
         XCTAssertEqual(try GeminiNotesWriter.notes(from: json, transcript: transcript).figures.count, 2)
     }
 

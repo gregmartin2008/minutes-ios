@@ -787,12 +787,15 @@ public struct GeminiNotesWriter: CloudNotesWriting {
     }
 
     /// Decisions without those that only restate a next step ("The group decided to ask the
-    /// seller who runs the plant" beside the step "Ask the seller who runs the plant").
+    /// seller who runs the plant day to day" beside the step "Ask the seller who runs the plant
+    /// day to day"). Only a step spelled out at some length counts: "Submit the offer" beside
+    /// "The group decided to submit the offer as structured" is a decision and its follow-up,
+    /// and both stay.
     static func withoutRestatedSteps(_ decisions: [String], steps: [String]) -> [String] {
         func words(_ text: String) -> Set<String> {
             Set(text.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).filter { $0.count >= 4 }.map { String($0.prefix(4)) })
         }
-        let stepWords = steps.map { step in words(step.range(of: ": ").map { String(step[$0.upperBound...]) } ?? step) }.filter { $0.count >= 3 }
+        let stepWords = steps.map { step in words(step.range(of: ": ").map { String(step[$0.upperBound...]) } ?? step) }.filter { $0.count >= 5 }
         return decisions.filter { decision in
             let d = words(decision)
             return !stepWords.contains { s in Double(s.intersection(d).count) / Double(s.count) >= 0.8 }
@@ -822,11 +825,13 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             let p = parts(step)
             let repeated = kept.contains { k in
                 let smaller = min(k.words.count, p.words.count)
-                guard smaller >= 3 else { return false }
+                // Two words are enough for one person's steps: "Submit the Larkfield offer" and
+                // "Submit the Larkfield Tooling offer as it is" are one step.
+                guard smaller >= (k.owner == p.owner ? 2 : 3) else { return false }
                 let shared = Double(k.words.intersection(p.words).count) / Double(smaller)
                 // One person's step in two wordings, or the very same task given to two people
                 // by two parts of the meeting (the first is kept).
-                return k.owner == p.owner ? shared >= 0.7 : (smaller >= 5 && shared >= 0.85)
+                return k.owner == p.owner ? shared >= (smaller == 2 ? 1.0 : 0.7) : (smaller >= 5 && shared >= 0.85)
             }
             if !repeated { kept.append((step, p.owner, p.words)) }
         }
