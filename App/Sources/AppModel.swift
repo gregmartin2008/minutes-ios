@@ -105,6 +105,9 @@ final class AppModel: ObservableObject {
         }
 
         Log.shared.info("launch: \(Self.deviceSummary())")
+        // Before any model loads: what earlier installs left in the caches folder is dead weight.
+        SpeechModels.clearCachesLeftByEarlierInstalls(
+            build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?")
         Log.shared.info("calendar: \(AppSettings.shared.usesCalendar ? "on" : "off"), access \(MeetingCalendar.shared.status)")
         watchAppState()
         setup.ready = AppSettings.shared.modelsReady && models.transcriptionModelIsDownloaded()

@@ -127,6 +127,25 @@ public actor SpeechModels {
 
     /// The size of the app's caches directory and its newest entry, where Core ML keeps compiled
     /// models between launches.
+    /// Empties the app's caches folder once after each install. iOS keeps its prepared copy of
+    /// every model there, keyed to the installed app, so each new version leaves the last one's
+    /// copies behind unused: about a gigabyte an install, fifteen gigabytes after a busy month.
+    /// The app keeps nothing of its own in that folder; the current version's copies are made
+    /// again in a few seconds the first time the models load.
+    @discardableResult
+    public static func clearCachesLeftByEarlierInstalls(build: String, defaults: UserDefaults = .standard, log: Log = .shared) -> Bool {
+        let key = "cachesClearedForBuild"
+        guard defaults.string(forKey: key) != build else { return false }
+        defaults.set(build, forKey: key)
+        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first,
+              let entries = try? FileManager.default.contentsOfDirectory(at: caches, includingPropertiesForKeys: nil) else { return false }
+        let before = cachesSummary()
+        var removed = 0
+        for entry in entries where (try? FileManager.default.removeItem(at: entry)) != nil { removed += 1 }
+        log.info("caches left by earlier installs cleared for build \(build): \(removed) of \(entries.count) entries, was \(before), now \(cachesSummary())")
+        return true
+    }
+
     static func cachesSummary() -> String {
         guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return "unknown" }
         var total: Int64 = 0
