@@ -608,6 +608,8 @@ final class CloudNotesTests: XCTestCase {
     func testNotCoveredIsLeftOutWhenNearlyEverythingIsMissing() {
         let everything = "Revenue, EBITDA and margins, growth, price or multiple, customer concentration, employees, ownership, debt, timing"
         XCTAssertNil(GeminiNotesWriter.notCovered(everything, otherSide: "seller"))
+        XCTAssertNil(GeminiNotesWriter.notCovered(everything, otherSide: nil), "whoever the other side is said to be")
+        XCTAssertNil(GeminiNotesWriter.notCovered(everything, otherSide: "other"))
         XCTAssertEqual(GeminiNotesWriter.notCovered("Growth, employees, timing", otherSide: "seller"), "Growth, employees, timing")
         let prompt = GeminiNotesWriter.prompt(transcript: "Dana Whitfield [0:05]: Hi.", title: nil, spellings: [])
         XCTAssertTrue(prompt.contains("is a step for that person"))

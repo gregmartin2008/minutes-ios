@@ -483,10 +483,9 @@ public struct GeminiNotesWriter: CloudNotesWriting {
     /// board seats and carry, an investor not about customer concentration. Nil when nothing is left
     /// or when everyone is from the reader's own firm.
     static func notCovered(_ value: String, otherSide: String?) -> String? {
-        guard let side = otherSide?.lowercased(), side != "other" else { return value }
+        let side = otherSide?.lowercased() ?? "other"
         if side == "internal" { return nil }
         let wrong = side == "seller" ? investorItems : side == "investor" ? sellerItems : []
-        guard !wrong.isEmpty else { return value }
         // Items are separated by commas or semicolons; "fees and carry" stays one item.
         let items = value.split(whereSeparator: { $0 == "," || $0 == ";" }).map { $0.trimmingCharacters(in: .whitespaces) }
         let kept = items.filter { item in
@@ -498,8 +497,10 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         }
         guard !kept.isEmpty else { return nil }
         // Nearly the whole list missing means the meeting was not that kind of conversation (a
-        // follow-up on terms, say, where the basics are long known): the line would only be noise.
+        // follow-up on terms, or a first call where the numbers are in a document already sent):
+        // the line would only be noise. This holds whoever the other side is said to be.
         if kept.count >= 7 { return nil }
+        if wrong.isEmpty { return value }
         let joined = kept.joined(separator: ", ")
         return joined.prefix(1).uppercased() + joined.dropFirst()
     }
