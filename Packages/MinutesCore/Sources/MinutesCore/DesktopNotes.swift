@@ -397,7 +397,7 @@ public struct DesktopNotesWriter: CloudNotesWriting {
         body["id"] = id
         body["created"] = Date().timeIntervalSince1970
         let json = try JSONSerialization.data(withJSONObject: body)
-        let client = IMAPClient(transport: transport())
+        var client = IMAPClient(transport: transport())
         let started = Date()
         do {
             try await client.connect()
@@ -412,7 +412,28 @@ public struct DesktopNotesWriter: CloudNotesWriting {
             while true {
                 try Task.checkCancellation()
                 let waited = Date().timeIntervalSince(started)
-                for item in try await client.subjects() {
+                // The job and its answer live in the mailbox, so a dropped connection loses nothing:
+                // sign in again and keep waiting, for as long as the desktop would have been given anyway.
+                let found: [(uid: Int, subject: String)]
+                do {
+                    found = try await client.subjects()
+                } catch let error where !(error is CancellationError) {
+                    client.close()
+                    if waited > (acknowledged == nil ? answerWithin : finishWithin) { throw error }
+                    Log.shared.warn(String(format: "desktop: the mailbox connection dropped after %.0fs (%@); signing in again", waited, error.localizedDescription))
+                    try await Task.sleep(nanoseconds: UInt64(pollEvery * 1_000_000_000))
+                    let again = IMAPClient(transport: transport())
+                    do {
+                        try await again.connect()
+                        try await again.login(user: mailbox.address, password: mailbox.password)
+                        try await again.open(folder: mailbox.folder)
+                    } catch let error where !(error is CancellationError) {
+                        again.close()
+                    }
+                    client = again
+                    continue
+                }
+                for item in found {
                     if item.subject == DesktopExchange.subject("result", id) {
                         let message = try await client.body(uid: item.uid)
                         try? await client.delete(uid: item.uid)

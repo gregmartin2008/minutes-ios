@@ -149,6 +149,12 @@ final class CloudNotesTests: XCTestCase {
         }
         XCTAssertEqual(GeminiNotesWriter.seconds("12:43"), 763)
         XCTAssertNil(GeminiNotesWriter.seconds("noon"))
+        // A time written without its first colon is read as it was meant; one past the end is left out.
+        XCTAssertEqual(GeminiNotesWriter.seconds("110:05", within: 5500), 4205)
+        XCTAssertEqual(GeminiNotesWriter.seconds("1:10:05", within: 5500), 4205)
+        XCTAssertEqual(GeminiNotesWriter.seconds("110:05", within: 7200), 6605, "a long meeting's minutes are left alone")
+        XCTAssertNil(GeminiNotesWriter.seconds("2:05:25", within: 5500))
+        XCTAssertEqual(GeminiNotesWriter.lastTime(in: "[0:27] Dana: Hello.\n[1:31:49] Lee: Goodbye."), 5509)
     }
 
     func testOverloadIsRetriedThenGivenUpOn() async throws {

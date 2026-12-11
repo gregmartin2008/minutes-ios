@@ -12,7 +12,64 @@ final class ScriptedIMAP: SMTPTransport {
     func close() {}
 }
 
+/// A mailbox whose first connection goes quiet once the job is in it, as happens when the phone
+/// changes networks or the app is put aside. Later connections find the desktop's answer waiting.
+final class DroppingMailbox: @unchecked Sendable {
+    var connections = 0
+    var jobID = ""
+
+    final class Line: SMTPTransport {
+        let box: DroppingMailbox
+        let number: Int
+        var out: [String] = []
+        var appending: String?
+        init(_ box: DroppingMailbox) { self.box = box; box.connections += 1; number = box.connections; out = ["* OK ready\r\n"] }
+        func connect() async throws {}
+        func close() {}
+        func receive() async throws -> Data {
+            guard !out.isEmpty else { throw DesktopNotesError.mailbox("The mail server stopped responding") }
+            return Data(out.removeFirst().utf8)
+        }
+        func send(_ data: Data) async throws {
+            let text = String(decoding: data, as: UTF8.self)
+            if let tag = appending {
+                if let at = text.range(of: "Subject: minutes-job-") { box.jobID = String(text[at.upperBound...].prefix(16)) }
+                appending = nil
+                out.append("\(tag) OK appended\r\n")
+                return
+            }
+            let tag = String(text.split(separator: " ").first ?? "")
+            if text.contains(" APPEND ") { appending = tag; out.append("+ go ahead\r\n"); return }
+            // The first connection answers nothing more once the job is left.
+            if number == 1, text.contains(" NOOP") { return }
+            if text.contains("UID SEARCH") { out.append("* SEARCH 5\r\n\(tag) OK\r\n"); return }
+            if text.contains("HEADER.FIELDS") {
+                let header = "Subject: minutes-ack-\(box.jobID)\r\n\r\n"
+                out.append("* 1 FETCH (UID 5 BODY[HEADER.FIELDS (SUBJECT)] {\(header.utf8.count)}\r\n\(header))\r\n\(tag) OK\r\n")
+                return
+            }
+            if text.contains("BODY.PEEK[]") {
+                let json = Data("{\"host\":\"The test desktop\",\"writer\":\"a test model\"}".utf8)
+                let message = String(decoding: DesktopExchange.message(subject: "minutes-ack-\(box.jobID)", address: "a@b.example", json: json), as: UTF8.self)
+                out.append("* 1 FETCH (UID 5 BODY[] {\(message.utf8.count)}\r\n\(message))\r\n\(tag) OK\r\n")
+                return
+            }
+            out.append("\(tag) OK\r\n")
+        }
+    }
+}
+
 final class DesktopNotesTests: XCTestCase {
+    func testADroppedMailboxConnectionIsMadeAgain() async throws {
+        let box = DroppingMailbox()
+        var writer = DesktopNotesWriter(
+            mailbox: .init(address: "a@b.example", password: "x"), transport: { DroppingMailbox.Line(box) })
+        writer.pollEvery = 0.05
+        let said = try await writer.check()
+        XCTAssertTrue(said.contains("The test desktop"), said)
+        XCTAssertEqual(box.connections, 2, "the wait went on over a second connection")
+    }
+
     func testTheClientReadsLiteralsAndSendsThem() async throws {
         let body = "Subject: minutes-ack-abc\r\n\r\n"
         let server = ScriptedIMAP([

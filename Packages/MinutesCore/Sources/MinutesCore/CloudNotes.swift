@@ -904,13 +904,14 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             if NotesEngine.numbersWereSaid(in: line, said: said, speakers: speakers) { facts.append(line) } else { dropped += 1 }
         }
         var details: [NotesDetail] = []
+        let length = Self.lastTime(in: transcript)
         for item in json["details"] as? [[String: Any]] ?? [] {
             guard let topic = item["topic"] as? String, let text = item["text"] as? String else { continue }
             let all = NotesEngine.sentences(text)
             let kept = all.filter { s in NotesEngine.numbersWereSaid(in: s, said: said, speakers: speakers) }
             dropped += all.count - kept.count
             guard !kept.isEmpty else { continue }
-            details.append(NotesDetail(topic: NotesEngine.tidyTopic(topic), text: kept.joined(separator: " "), startSeconds: Self.seconds(item["start"] as? String)))
+            details.append(NotesDetail(topic: NotesEngine.tidyTopic(topic), text: kept.joined(separator: " "), startSeconds: Self.seconds(item["start"] as? String, within: length)))
         }
         // In the order things were said: a writer now and then goes back for something it skipped.
         if details.allSatisfy({ $0.startSeconds != nil }) {
@@ -965,6 +966,30 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         let parts = clock.trimmingCharacters(in: .whitespaces).split(separator: ":").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
         guard !parts.isEmpty, parts.count <= 3 else { return nil }
         return parts.reduce(0) { $0 * 60 + $1 }
+    }
+
+    /// A section's time, checked against the meeting's length. A writer now and then drops the first
+    /// colon of "1:10:05" and gives "110:05", which read plainly is a time after the meeting ended.
+    /// Such a time is read the way it was meant; one that still falls after the end is left out.
+    static func seconds(_ clock: String?, within length: Double?) -> Double? {
+        guard let value = seconds(clock) else { return nil }
+        guard let length, value > length + 60 else { return value }
+        let parts = (clock ?? "").split(separator: ":").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+        if parts.count == 2, parts[0] >= 100 {
+            let hours = (parts[0] / 100).rounded(.down), minutes = parts[0] - hours * 100
+            let meant = hours * 3600 + minutes * 60 + parts[1]
+            if minutes < 60, meant <= length + 60 { return meant }
+        }
+        return nil
+    }
+
+    /// The last time marked in a transcript, in seconds.
+    static func lastTime(in transcript: String) -> Double? {
+        for line in transcript.split(separator: "\n").reversed() {
+            guard let open = line.firstIndex(of: "["), let close = line[open...].firstIndex(of: "]") else { continue }
+            if let seconds = Self.seconds(String(line[line.index(after: open)..<close])) { return seconds }
+        }
+        return nil
     }
 
     // MARK: Plumbing
