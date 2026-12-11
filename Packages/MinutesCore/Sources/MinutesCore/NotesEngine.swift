@@ -449,7 +449,17 @@ public struct NotesEngine: Sendable {
     static func tidyTopic(_ raw: String) -> String {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\"'“”:-– "))
         while s.hasSuffix(".") { s.removeLast() }
-        return String(s.prefix(80))
+        return titleCased(String(s.prefix(80)))
+    }
+
+    /// Headings in one style: a meeting written in parts otherwise mixes "Sales Funnel" with
+    /// "Sales funnel". Only a word's first letter is raised, so names and initials stay as written.
+    static func titleCased(_ heading: String) -> String {
+        let small: Set<String> = ["a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "of", "on", "or", "the", "to", "vs", "with"]
+        return heading.split(separator: " ", omittingEmptySubsequences: false).enumerated().map { index, word -> String in
+            guard let first = word.first, first.isLowercase, index == 0 || !small.contains(String(word)) else { return String(word) }
+            return first.uppercased() + word.dropFirst()
+        }.joined(separator: " ")
     }
 
     /// The gists joined into one paragraph, kept to a readable length by dropping from the

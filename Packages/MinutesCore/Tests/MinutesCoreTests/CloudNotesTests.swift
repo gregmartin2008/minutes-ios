@@ -82,7 +82,7 @@ final class CloudNotesTests: XCTestCase {
             notes.decisions, ["Present option one at 49% as the primary proposal.", "Veltrona will consider the offer."],
             "one speaker's promise moves to the next steps; a firm's intention stays a decision")
         let details = try XCTUnwrap(notes.details)
-        XCTAssertEqual(details.map(\.topic), ["Market review", "Veltrona terms"])
+        XCTAssertEqual(details.map(\.topic), ["Market Review", "Veltrona Terms"])
         XCTAssertEqual(details[0].startSeconds, 206)
         XCTAssertEqual(details[1].startSeconds, 3735)
         XCTAssertEqual(details[1].text, "Option one carries a $5 million earnout.")   // the $99M sentence was never said
@@ -154,7 +154,7 @@ final class CloudNotesTests: XCTestCase {
         XCTAssertEqual(GeminiNotesWriter.seconds("1:10:05", within: 5500), 4205)
         XCTAssertEqual(GeminiNotesWriter.seconds("110:05", within: 7200), 6605, "a long meeting's minutes are left alone")
         XCTAssertNil(GeminiNotesWriter.seconds("2:05:25", within: 5500))
-        XCTAssertEqual(GeminiNotesWriter.lastTime(in: "[0:27] Dana: Hello.\n[1:31:49] Lee: Goodbye."), 5509)
+        XCTAssertEqual(GeminiNotesWriter.lastTime(in: "Dana Whitfield [0:27]: Hello.\nLee Park [1:31:49]: Goodbye."), 5509)
     }
 
     func testOverloadIsRetriedThenGivenUpOn() async throws {
@@ -476,6 +476,31 @@ final class CloudNotesTests: XCTestCase {
 
     /// A name with an initial does not end a sentence, "a million and a half" is 1.5 million, and
     /// the parts of a meeting come out in the order they were said.
+    func testTheReadersOwnFirmIsLeftOutOfTheKeyTerms() throws {
+        let transcript = "Dana Whitfield [0:05]: We formed the firm in 2019 and have done 13 deals.\nLee Park [0:40]: We have 8 employees and 350 clients."
+        let json: [String: Any] = [
+            "title": "Intro", "summary": "They met.",
+            "keyFacts": [
+                ["label": "Firm formed", "value": "2019", "about": "reader's firm"],
+                ["label": "Deals done", "value": "13", "about": "reader's firm"],
+                ["label": "Employees", "value": "8", "about": "other side"],
+                ["label": "Clients", "value": "350"],
+            ],
+            "nextSteps": [], "decisions": [], "details": [],
+        ]
+        XCTAssertEqual(try GeminiNotesWriter.notes(from: json, transcript: transcript).figures, ["Employees: 8", "Clients: 350"])
+        // In a meeting of the firm's own people, its own figures are the point.
+        XCTAssertEqual(try GeminiNotesWriter.notes(from: json, transcript: transcript, internalMeeting: true).figures.count, 4)
+        // Written in parts, the closing answer drops the mark; the part's own mark still counts.
+        let part: [String: Any] = ["title": "p", "summary": "s", "keyFacts": json["keyFacts"]!, "nextSteps": [], "decisions": [], "details": []]
+        let closing: [String: Any] = ["title": "Intro", "summary": "They met.", "keyFacts": [
+            ["label": "Firm formed", "value": "2019"], ["label": "Employees", "value": "8"], ["label": "Clients", "value": "350"],
+        ]]
+        let merged = GeminiNotesWriter.merged(parts: [part], closing: closing, starts: [0])
+        XCTAssertEqual(try GeminiNotesWriter.notes(from: merged, transcript: transcript).figures, ["Employees: 8", "Clients: 350"])
+        XCTAssertEqual(NotesEngine.tidyTopic("PTBiz sales funnel and the AI plan"), "PTBiz Sales Funnel and the AI Plan")
+    }
+
     func testInitialsHalvesAndOrder() throws {
         XCTAssertEqual(
             NotesEngine.sentences("Dana M. Whitfield said the firm bought it in late 2024. Dr. Carver agreed. It grew."),
@@ -494,7 +519,7 @@ final class CloudNotesTests: XCTestCase {
             ],
         ]
         let notes = try GeminiNotesWriter.notes(from: json, transcript: transcript)
-        XCTAssertEqual(notes.details?.map(\.topic), ["Background", "Hiring", "Run rate"])
+        XCTAssertEqual(notes.details?.map(\.topic), ["Background", "Hiring", "Run Rate"])
         XCTAssertEqual(notes.details?.first?.text, "Dana M. Whitfield said it had $9 million of revenue and $1.5 million of EBITDA. It has grown since.")
     }
 
@@ -527,7 +552,7 @@ final class CloudNotesTests: XCTestCase {
         ]
         let notes = try GeminiNotesWriter.notes(
             from: GeminiNotesWriter.merged(parts: [one, two], closing: [:], starts: [0, 765]), transcript: transcript)
-        XCTAssertEqual(notes.details?.map(\.topic), ["Meridyan Tooling financing", "Next deal"])
+        XCTAssertEqual(notes.details?.map(\.topic), ["Meridyan Tooling Financing", "Next Deal"])
         XCTAssertEqual(notes.details?.first?.text, "Dana Whitfield asked for the term sheet to go out. Jordan Carver agreed to reach out.")
         XCTAssertEqual(notes.actionItems.count, 2)
         XCTAssertTrue(notes.actionItems[0].hasPrefix("Dana Whitfield: Send the revised"))

@@ -551,9 +551,19 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             return list
         }
         let written = all("keyFacts").compactMap { $0 as? [String: Any] }
+        // The closing answer does not say whose a fact is; the part that wrote it did.
+        func tidy(_ value: Any?) -> String { (value as? String ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines) }
+        let ours = written.filter { tidy($0["about"]) == Self.factSides[0] }
         var facts = ((final("keyFacts") ?? written).compactMap { $0 as? [String: Any] })
             .filter { ($0["label"] as? String ?? "").lowercased() != "not covered" }
             .map { fact in Self.keepingItsMeasure(fact, written: written) }
+            .map { fact -> [String: Any] in
+                guard fact["about"] == nil, ours.contains(where: { tidy($0["value"]) == tidy(fact["value"]) || tidy($0["label"]) == tidy(fact["label"]) })
+                else { return fact }
+                var marked = fact
+                marked["about"] = Self.factSides[0]
+                return marked
+            }
         facts = Self.withoutSharedPrefix(Self.withoutRepeatedFacts(facts))
         let missing = (closing["notCovered"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if !missing.isEmpty { facts.append(["label": "Not covered", "value": missing]) }
@@ -723,6 +733,9 @@ public struct GeminiNotesWriter: CloudNotesWriting {
                 + "and is never called the seller when it is buying. A firm named in the meeting's title is not necessarily the firm the other participants are from."
             p += "\nThe reader is \(recorder), so \"the reader's own firm\" is \(recorder)'s firm and \"the other side\" is everyone else. "
                 + "When the other side is in the meeting, keyFacts holds nothing \(recorder)'s firm said to introduce itself."
+            p += "\nEvery keyFacts entry says in \"about\" whose fact it is: \"reader's firm\" when it describes \(recorder)'s own firm "
+                + "(its history, team, deal count, holdings, how long it holds, what kind of buyer it is, what it would do with a company), "
+                + "\"other side\" when it describes the other participants or their companies, \"neither\" for anything else."
         }
         if let title, !title.isEmpty { p += "\nThe meeting was named \"\(title)\"; keep that as the title unless it is only a date." }
         if !spellings.isEmpty { p += "\nSpell these exactly as written: " + spellings.prefix(60).joined(separator: ", ") + "." }
@@ -742,8 +755,8 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             ]],
             "keyFacts": ["type": "ARRAY", "items": [
                 "type": "OBJECT",
-                "properties": ["label": ["type": "STRING"], "value": ["type": "STRING"]],
-                "required": ["label", "value"],
+                "properties": ["label": ["type": "STRING"], "value": ["type": "STRING"], "about": ["type": "STRING", "enum": Self.factSides]],
+                "required": ["label", "value", "about"],
             ]],
             "otherSide": ["type": "STRING", "enum": Self.otherSides],
             "decisions": ["type": "ARRAY", "items": ["type": "STRING"]],
@@ -889,6 +902,7 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         var dropped = 0
         // The key terms and numbers, each "Label: value". One citing a number nobody said is left out.
         var facts: [String] = []
+        var ownFacts = 0
         for item in json["keyFacts"] as? [[String: Any]] ?? [] {
             let label = (item["label"] as? String ?? "").trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ":")))
             var value = (item["value"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -901,6 +915,8 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             }
             let line = "\(label): \(value)"
             if internalMeeting, !value.contains(where: \.isNumber) { continue }
+            // With the other side in the meeting, the reader's own firm is not what the list is for.
+            if !internalMeeting, (item["about"] as? String ?? "").lowercased() == Self.factSides[0] { ownFacts += 1; continue }
             if NotesEngine.numbersWereSaid(in: line, said: said, speakers: speakers) { facts.append(line) } else { dropped += 1 }
         }
         var details: [NotesDetail] = []
@@ -919,6 +935,7 @@ public struct GeminiNotesWriter: CloudNotesWriting {
                 a.element.startSeconds! == b.element.startSeconds! ? a.offset < b.offset : a.element.startSeconds! < b.element.startSeconds!
             }.map(\.element)
         }
+        if ownFacts > 0 { Log.shared.info("notes: \(ownFacts) key fact(s) about the reader's own firm left out") }
         if dropped > 0 { Log.shared.info("notes: \(dropped) sentence(s) or key fact(s) left out for citing a number the transcript does not have") }
         let steps = Self.withoutRepeatedSteps(NotesEngine.dedupe(next))
         return MeetingNotes(
@@ -959,6 +976,9 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         if !out.isEmpty { Log.shared.info("notes: \(out.count) name(s) suggested for unnamed voices") }
         return out.isEmpty ? nil : out
     }
+
+    /// Whose a key fact is. The first is left out of the list when the other side is in the meeting.
+    static let factSides = ["reader's firm", "other side", "neither"]
 
     /// "1:02:15" or "12:43" as seconds.
     static func seconds(_ clock: String?) -> Double? {
