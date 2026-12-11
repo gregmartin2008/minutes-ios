@@ -1,0 +1,67 @@
+Minutes diagnostics
+Minutes 1.54, arm64, iOS 26.5, 7168 MB RAM, bundle app.minutes.recorder
+models ready: true, mail configured: true, voices: 0, meetings: 2
+language model: available
+- E3B1E497 done/finished 115s speakers=5 assemble=0s email=0s separateSpeakers=1s transcribe=0s writeNotes=0s Apple's language model couldn't write the notes: it reported an error Minutes doesn't recognize.
+- A3B7AC60 done/finished 115s speakers=5 assemble=0s email=0s separateSpeakers=34s transcribe=17s writeNotes=2s Apple's language model couldn't write the notes: it reported an error Minutes doesn't recognize.
+
+--- log ---
+2026-12-11 21:46:15.648 [info] launch: Minutes 1.54, arm64, iOS 26.5, 7168 MB RAM, bundle app.minutes.recorder
+2026-12-11 21:46:15.663 [info] caches left by earlier installs cleared for build 69: 1 of 1 entries, was 0 MB, newest 1 min ago, now 0 MB, nothing
+2026-12-11 21:46:15.756 [info] calendar: on, access not asked yet
+2026-12-11 21:46:15.884 [info] app came to the foreground
+2026-12-11 21:47:00.213 [info] transcription model (processor) ready in 43.1s (files 43.1s, load 0.0s; Preprocessor 0s, Encoder 6s, Decoder 0s, JointDecisionv3 0s, Preprocessor 0s, Encoder 4s, Decoder 0s, JointDecisionv3 0s; caches 2336 MB, newest 0 min ago)
+2026-12-11 21:47:10.862 [info] speaker-separation models ready in 10.6s
+2026-12-11 21:47:15.382 [info] transcription model warmed up in 4.5s
+2026-12-11 21:47:15.385 [info] speech models downloaded
+2026-12-11 21:47:15.979 [info] imported 115s of audio as meeting A3B7AC60-9658-4F8F-A847-56A618458506
+2026-12-11 21:47:17.760 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: starting separateSpeakers
+2026-12-11 21:47:51.318 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: finished separateSpeakers in 33.6s
+2026-12-11 21:47:51.319 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: starting transcribe
+2026-12-11 21:48:08.022 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: finished transcribe in 16.7s
+2026-12-11 21:48:08.023 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: starting assemble
+2026-12-11 21:48:08.286 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: voice levels Speaker 1 -17 dBFS, Speaker 2 -20 dBFS, Speaker 3 -18 dBFS, Speaker 4 -18 dBFS, Speaker 5 -18 dBFS; room floor -60 dBFS
+2026-12-11 21:48:08.290 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: finished assemble in 0.3s
+2026-12-11 21:48:08.290 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: starting writeNotes
+2026-12-11 21:48:10.417 [error] language model error: Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 "(null)" UserInfo={NSMultipleUnderlyingErrorsKey=(
+    "Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 \"(null)\" UserInfo={NSMultipleUnderlyingErrorsKey=(\n    \"Error Domain=ModelManagerServices.ModelManagerError Code=1026 \\\"(null)\\\" UserInfo={NSMultipleUnderlyingErrorsKey=(\\n)}\"\n)}"
+)}
+2026-12-11 21:48:10.439 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: finished writeNotes in 2.1s
+2026-12-11 21:48:10.439 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: starting email
+2026-12-11 21:48:10.741 [info] mail accepted by 127.0.0.1: 2.0.0 OK queued
+2026-12-11 21:48:10.743 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506: finished email in 0.3s
+2026-12-11 21:48:10.757 [info] meeting A3B7AC60-9658-4F8F-A847-56A618458506 ended run as done at finished
+2026-12-11 21:48:30.998 [info] launch: Minutes 1.54, arm64, iOS 26.5, 7168 MB RAM, bundle app.minutes.recorder
+2026-12-11 21:48:31.091 [info] calendar: off, access not asked yet
+2026-12-11 21:48:31.185 [info] app came to the foreground
+2026-12-11 21:48:37.356 [info] transcription model (processor) ready in 5.8s (files 5.7s, load 0.0s; Preprocessor 0s, Segmentation 1s, Encoder 5s, Embedding 5s, Decoder 0s, PldaRho 0s, JointDecisionv3 0s; caches 3572 MB, newest 0 min ago)
+2026-12-11 21:48:37.448 [info] speaker-separation models ready in 6.3s
+2026-12-11 21:48:43.138 [info] transcription model warmed up in 5.0s
+2026-12-11 21:48:43.141 [info] speech models downloaded
+2026-12-11 21:48:43.922 [info] live analysis ready
+2026-12-11 21:51:02.629 [info] recognizer use: stand-in 0s of audio in 0.0s, main 116s in 18.7s
+2026-12-11 21:51:02.631 [info] live analysis finished: 333 words, 2 voice pieces, 116s received, errors 0/0, using 71 MB, 0 MB left
+2026-12-11 21:51:03.538 [error] language model error: Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 "(null)" UserInfo={NSMultipleUnderlyingErrorsKey=(
+    "Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 \"(null)\" UserInfo={NSMultipleUnderlyingErrorsKey=(\n    \"Error Domain=ModelManagerServices.ModelManagerError Code=1026 \\\"(null)\\\" UserInfo={NSMultipleUnderlyingErrorsKey=(\\n)}\"\n)}"
+)}
+2026-12-11 21:51:03.545 [warn] live notes: other("Apple\'s language model couldn\'t write the notes: it reported an error Minutes doesn\'t recognize.")
+2026-12-11 21:51:03.546 [info] live work handed over in 24.0s: 333 words, voices analyzed, 0 note sections
+2026-12-11 21:51:03.546 [info] simulated live meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: 116s fed, 333 words, 0 note sections
+2026-12-11 21:51:05.147 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: starting separateSpeakers
+2026-12-11 21:51:05.151 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: grouping voices analyzed during the recording
+2026-12-11 21:51:06.117 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: finished separateSpeakers in 1.0s
+2026-12-11 21:51:06.117 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: starting transcribe
+2026-12-11 21:51:06.117 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: using the 333 words transcribed during the recording
+2026-12-11 21:51:06.122 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: finished transcribe in 0.0s
+2026-12-11 21:51:06.122 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: starting assemble
+2026-12-11 21:51:06.402 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: voice levels Speaker 1 -17 dBFS, Speaker 2 -20 dBFS, Speaker 3 -18 dBFS, Speaker 4 -18 dBFS, Speaker 5 -18 dBFS; room floor -60 dBFS
+2026-12-11 21:51:06.404 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: finished assemble in 0.3s
+2026-12-11 21:51:06.405 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: starting writeNotes
+2026-12-11 21:51:06.567 [error] language model error: Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 "(null)" UserInfo={NSMultipleUnderlyingErrorsKey=(
+    "Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 \"(null)\" UserInfo={NSMultipleUnderlyingErrorsKey=(\n    \"Error Domain=ModelManagerServices.ModelManagerError Code=1026 \\\"(null)\\\" UserInfo={NSMultipleUnderlyingErrorsKey=(\\n)}\"\n)}"
+)}
+2026-12-11 21:51:06.576 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: finished writeNotes in 0.2s
+2026-12-11 21:51:06.576 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: starting email
+2026-12-11 21:51:06.782 [info] mail accepted by 127.0.0.1: 2.0.0 OK queued
+2026-12-11 21:51:06.784 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1: finished email in 0.2s
+2026-12-11 21:51:06.799 [info] meeting E3B1E497-1E2B-4FCD-A88D-5A51F3CC71D1 ended run as done at finished
