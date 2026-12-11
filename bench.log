@@ -1,0 +1,4 @@
+[Profiling] Segmentation timings: windows=116 prepareTotal=40.61ms (perWindow=0.3501ms) predictionTotal=2332.99ms (perWindow=20.1120ms)
+[Profiling] Embedding timings: fbankTotal=467.80ms (perWindow=4.033ms), maskPrepTotal=0.48ms (perEval=0.001ms), resampleTotal=0.04ms (perValid=0.000ms), embeddingTotal=6023.54ms (perValid=32.385ms), pldaTotal=7.92ms (perValid=0.043ms), batches(fbank=4, plda=6)
+models ready in 6.9s (recognizer: ultra)
+meeting.wav: 115s audio, 5 speakers, 333 words, 17 utterances, 2.5s crosstalk | separation 7.7s (15x), transcription 3.5s (33x)
