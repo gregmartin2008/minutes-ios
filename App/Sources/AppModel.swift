@@ -228,7 +228,7 @@ final class AppModel: ObservableObject {
                 var notes = try await cloud.write(
                     transcript: Render.cloudTranscript(m), title: m.titleIsAuto ? nil : m.title,
                     spellings: AppSettings.shared.vocabulary.spellings,
-                    brief: NotesBrief(recorder: ownName, about: AppSettings.shared.aboutRecorder, people: m.people(excluding: ownName)))
+                    brief: NotesBrief(recorder: ownName, about: AppSettings.shared.aboutRecorder, people: m.people(excluding: ownName), everyVoiceKnown: m.everyVoiceRecognized))
                 notes.writer = notes.writer ?? cloud.name
                 guard var fresh = self.meeting(m.id) else { continue }
                 fresh.notes = notes

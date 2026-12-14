@@ -476,6 +476,15 @@ final class CloudNotesTests: XCTestCase {
 
     /// A name with an initial does not end a sentence, "a million and a half" is 1.5 million, and
     /// the parts of a meeting come out in the order they were said.
+    func testAMeetingOfKnownVoicesWithNoInvitationIsInternal() {
+        let names = [Person(name: "Jordan Carver"), Person(name: "Lee Park")]
+        XCTAssertTrue(NotesBrief(recorder: "Dana Whitfield", people: names, everyVoiceKnown: true).isInternal)
+        XCTAssertFalse(NotesBrief(recorder: "Dana Whitfield", people: names).isInternal)
+        // An invitation from outside decides it, whatever the voices.
+        let invited = [Person(name: "Tom Kim", email: "tom@veltrona.example")]
+        XCTAssertFalse(NotesBrief(recorder: "Dana Whitfield", people: invited, everyVoiceKnown: true).isInternal)
+    }
+
     func testOneTaskInTwoWordingsIsOneStep() {
         let steps = [
             "Lee Park: Discuss the holdback proposal with Tom",

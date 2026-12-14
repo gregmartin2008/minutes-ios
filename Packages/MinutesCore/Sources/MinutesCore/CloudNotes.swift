@@ -31,16 +31,23 @@ public struct NotesBrief: Equatable, Sendable {
     /// The people invited or met, with company or email where known.
     public var people: [Person]
 
-    public init(recorder: String? = nil, about: String? = nil, people: [Person] = []) {
+    /// True when every voice in the meeting was recognized from earlier meetings.
+    public var everyVoiceKnown: Bool
+
+    public init(recorder: String? = nil, about: String? = nil, people: [Person] = [], everyVoiceKnown: Bool = false) {
         self.recorder = recorder
         self.about = about
         self.people = people
+        self.everyVoiceKnown = everyVoiceKnown
     }
 
     /// True when every invited person's address is at the recorder's own firm: the invitations
     /// share one domain, and the line about the recorder names that domain or the firm it stands
     /// for ("larkfield.example", or "Larkfield Capital" for larkfieldcap.example).
     public var isInternal: Bool {
+        // No invitation to go by (an unscheduled debrief): a meeting where every voice is one the
+        // app already knows is the firm's own people talking among themselves.
+        if everyVoiceKnown, !people.contains(where: { !($0.email ?? "").isEmpty || !($0.company ?? "").isEmpty }) { return true }
         let domains = Set(people.compactMap { p -> String? in
             guard let email = p.email, let at = email.lastIndex(of: "@") else { return nil }
             return email[email.index(after: at)...].lowercased()

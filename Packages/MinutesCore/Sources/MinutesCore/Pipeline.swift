@@ -290,7 +290,7 @@ public final class MeetingPipeline: @unchecked Sendable {
                     var notes = try await cloud.write(
                         transcript: Render.cloudTranscript(m), title: m.titleIsAuto ? nil : m.title,
                         spellings: services.vocabulary().spellings,
-                        brief: NotesBrief(recorder: own, about: services.aboutRecorder(), people: m.people(excluding: own)))
+                        brief: NotesBrief(recorder: own, about: services.aboutRecorder(), people: m.people(excluding: own), everyVoiceKnown: m.everyVoiceRecognized))
                     notes.writer = notes.writer ?? cloud.name
                     let writer = notes.writer ?? cloud.name
                     m.notes = notes
@@ -654,5 +654,19 @@ extension PipelineError {
     var isWait: Bool {
         if case .mustWait = self { return true }
         return false
+    }
+}
+
+public extension Meeting {
+    /// True when two or more voices spoke and each was recognized by voice from earlier meetings.
+    /// A voice heard for a few seconds (someone walking past) does not count either way.
+    var everyVoiceRecognized: Bool {
+        let stats = TranscriptAssembler.stats(utterances ?? [])
+        let total = stats.values.reduce(0) { $0 + $1.seconds }
+        let voices = speakerLabels.filter { label in
+            let seconds = stats[label]?.seconds ?? 0
+            return seconds >= 20 || seconds >= 0.03 * total
+        }
+        return voices.count >= 2 && voices.allSatisfy { speakerProfiles[$0] != nil }
     }
 }
