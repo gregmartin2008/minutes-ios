@@ -532,6 +532,19 @@ public final class MeetingPipeline: @unchecked Sendable {
             log.info("meeting \(m.id): every voice is named; \(typed.joined(separator: ", ")) not heard")
             return
         }
+        // More names than voices: someone invited did not speak. A person whose voice is well known
+        // from earlier meetings would have been recognized, so the voice left over is not theirs.
+        if typed.count > unnamed.count {
+            let heard = Set(m.speakerProfiles.values)
+            let absent = store.loadProfiles().filter { $0.samples >= 3 && !heard.contains($0.id) }
+            let before = typed
+            typed.removeAll { name in absent.contains { Person.sameName($0.name, name) } }
+            let dropped = before.filter { !typed.contains($0) }
+            if !dropped.isEmpty {
+                log.info("meeting \(m.id): \(dropped.joined(separator: ", ")) would have been recognized by voice and was not heard")
+            }
+            guard !typed.isEmpty else { return }
+        }
         let ownRecognized = m.speakerProfiles.values.contains { $0 == own }
         // Without the person's own voice recognized, one more voice than names is expected: theirs.
         var spare = ownRecognized ? 0 : 1

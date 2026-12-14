@@ -466,6 +466,29 @@ final class PipelineTests: XCTestCase {
         XCTAssertFalse(out.remarks.contains { $0.contains("were not applied") }, out.remarks.description)
     }
 
+    /// Two invited, one unknown voice: the invitee whose voice is well known and was not heard
+    /// did not speak, so the voice belongs to the other one.
+    func testAKnownVoiceThatWasNotHeardLeavesTheNameForTheOther() async throws {
+        let own = SpeakerMatcher.makeProfile(name: "Greg", embedding: [1, 0.05, 0])
+        var lee = SpeakerMatcher.makeProfile(name: "Lee Park", embedding: [0, 0.05, 1])
+        lee.samples = 4
+        try store.saveProfiles([own, lee])
+        var m = try newMeeting()
+        m.attendees = ["Jack Dalton", "Lee Park"]
+        try store.save(m)
+        let result = modelResult!
+        var options = NotesEngine.Options()
+        options.rateLimitBackoff = [0.01]
+        options.rateLimitPatience = 0.05
+        let services = PipelineServices(
+            separator: separator, transcriber: transcriber, notesModel: { result }, mailer: mailer,
+            notesOptions: options, ownProfileID: { own.id })
+        let out = await MeetingPipeline(store: store, services: services, log: Log()).run(m) { _, _ in }
+        XCTAssertEqual(out.speakerNames["S1"], "Greg")
+        XCTAssertEqual(out.speakerNames["S2"], "Jack Dalton")
+        XCTAssertFalse(out.remarks.contains { $0.contains("were not applied") }, out.remarks.description)
+    }
+
     /// With nothing typed, a meeting named "Firm - First Last" names the one unknown voice.
     func testTheMeetingNameNamesTheOtherVoiceWhenNothingWasTyped() async throws {
         let own = SpeakerMatcher.makeProfile(name: "Greg", embedding: [1, 0.05, 0])

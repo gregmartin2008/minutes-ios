@@ -830,8 +830,12 @@ public struct GeminiNotesWriter: CloudNotesWriting {
             let owner = step.range(of: ": ").map { String(step[..<$0.lowerBound]).lowercased() } ?? ""
             var action = step.range(of: ": ").map { String(step[$0.upperBound...]) } ?? step
             if action.hasSuffix(")"), let open = action.range(of: " (", options: .backwards) { action = String(action[..<open.lowerBound]) }
+            // Words that say a step is a step, not what it is about: "talk to", "discuss with",
+            // "coordinate", "report back". Two wordings of one task differ mostly in these.
+            let plain: Set<String> = ["talk", "disc", "coor", "prov", "repo", "figu", "with", "abou", "that", "thei", "them",
+                                      "from", "into", "time", "find", "back", "what", "when", "will", "have", "need", "make", "sure"]
             let words = action.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-                .filter { $0.count >= 4 }.map { String($0.prefix(4)) }
+                .filter { $0.count >= 4 }.map { String($0.prefix(4)) }.filter { !plain.contains($0) }
             return (owner, Set(words))
         }
         var kept: [(text: String, owner: String, words: Set<String>)] = []
@@ -845,7 +849,7 @@ public struct GeminiNotesWriter: CloudNotesWriting {
                 let shared = Double(k.words.intersection(p.words).count) / Double(smaller)
                 // One person's step in two wordings, or the very same task given to two people
                 // by two parts of the meeting (the first is kept).
-                return k.owner == p.owner ? shared >= (smaller == 2 ? 1.0 : 0.7) : (smaller >= 5 && shared >= 0.85)
+                return k.owner == p.owner ? shared >= (smaller == 2 ? 1.0 : 0.65) : (smaller >= 5 && shared >= 0.85)
             }
             if !repeated { kept.append((step, p.owner, p.words)) }
         }

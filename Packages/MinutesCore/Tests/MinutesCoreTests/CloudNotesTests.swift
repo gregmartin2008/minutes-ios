@@ -476,6 +476,18 @@ final class CloudNotesTests: XCTestCase {
 
     /// A name with an initial does not end a sentence, "a million and a half" is 1.5 million, and
     /// the parts of a meeting come out in the order they were said.
+    func testOneTaskInTwoWordingsIsOneStep() {
+        let steps = [
+            "Lee Park: Discuss the holdback proposal with Tom",
+            "Dana Whitfield: Coordinate times for the site visit to the Larkfield plant",
+            "Lee Park: Talk to Tom about the holdback proposal",
+            "Dana Whitfield: Coordinate with Jordan to find a time for the site visit",
+            "Dana Whitfield: Provide a final number on cash at closing before the site visit",
+            "Lee Park: Talk to Tom about the market study",
+        ]
+        XCTAssertEqual(GeminiNotesWriter.withoutRepeatedSteps(steps), [steps[0], steps[1], steps[4], steps[5]])
+    }
+
     func testTheReadersOwnFirmIsLeftOutOfTheKeyTerms() throws {
         let transcript = "Dana Whitfield [0:05]: We formed the firm in 2019 and have done 13 deals.\nLee Park [0:40]: We have 8 employees and 350 clients."
         let json: [String: Any] = [
