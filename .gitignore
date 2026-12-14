@@ -9,3 +9,4 @@ build/
 xcuserdata/
 __pycache__/
 App/Info.plist
+desktop/*.log
