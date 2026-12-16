@@ -997,6 +997,8 @@ final class AppModel: ObservableObject {
         // Not if the name belongs to another invitee or to the person recording.
         if event.people.contains(where: { $0.email != email && Person.sameName($0.name, name) }) { return }
         if let own = ownName, Person.sameName(own, name) { return }
+        // Nor a name that has nothing in common with the address: it is some other voice's.
+        guard Person.name(name, fits: email) else { return }
         remember(Person(name: name, email: email, company: p.company, title: p.title))
         edit(id) { meeting in
             if var e = meeting.calendarEvent, let i = e.people.firstIndex(where: { $0.email == email }) {

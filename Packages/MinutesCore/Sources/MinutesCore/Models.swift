@@ -564,6 +564,14 @@ extension Person {
     /// Whether two names are the same person: equal ignoring case, one the initial form of the
     /// other ("J. Carver" and "Jordan Carver"), or one just the first name of the other ("Jacob"
     /// and "Jacob Frost", which is how a calendar lists an invitee known by address alone).
+    /// True when a name could belong to an address: one of its words appears in the part before
+    /// the @ ("Jordan Carver" and jcarver@). A first name typed for some other voice does not.
+    public static func name(_ name: String, fits address: String) -> Bool {
+        let local = address.split(separator: "@").first.map { $0.lowercased() } ?? ""
+        let words = name.lowercased().split(whereSeparator: { !$0.isLetter }).filter { $0.count >= 3 }
+        return words.contains { local.contains($0) }
+    }
+
     public static func sameName(_ a: String, _ b: String) -> Bool {
         let x = a.lowercased().trimmingCharacters(in: .whitespaces), y = b.lowercased().trimmingCharacters(in: .whitespaces)
         if x == y { return true }

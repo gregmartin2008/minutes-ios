@@ -485,6 +485,12 @@ final class CloudNotesTests: XCTestCase {
         XCTAssertFalse(NotesBrief(recorder: "Dana Whitfield", people: invited, everyVoiceKnown: true).isInternal)
     }
 
+    func testATypedNameIsTiedToAnAddressOnlyWhenItFits() {
+        XCTAssertTrue(Person.name("Jordan Carver", fits: "jcarver@meridyancap.example"))
+        XCTAssertFalse(Person.name("Tom", fits: "jcarver@meridyancap.example"))
+        XCTAssertFalse(Person.name("Lee Park", fits: "jcarver@meridyancap.example"))
+    }
+
     func testOneTaskInTwoWordingsIsOneStep() {
         let steps = [
             "Lee Park: Discuss the holdback proposal with Tom",
