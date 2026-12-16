@@ -1,0 +1,11 @@
+size:  11M
+sha256: 08a1c6ac5e3237eac7748fdeb636d390552a97a5f1e5c7f26d254a9889103478
+commit: 8bd7f3ebdd74027f0323b306d365cd3596e6e0fb
+architectures: arm64
+app.minutes.recorder
+26.0
+Array {
+    audio
+}
+Minutes records your meetings so it can transcribe them on this iPhone.
+released

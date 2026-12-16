@@ -1,0 +1,27 @@
+{
+  "audioSeconds" : 115.8193125,
+  "crosstalkUtterances" : 0,
+  "emailed" : true,
+  "finished" : true,
+  "meetingStatus" : "done",
+  "modelsReady" : true,
+  "notes" : false,
+  "notesError" : "Apple's language model couldn't write the notes: it reported an error Minutes doesn't recognize.",
+  "ok" : true,
+  "overlappedUtterances" : 7,
+  "phase" : "finished",
+  "seconds" : 114.73232209682465,
+  "secondsAfterEnd" : 75.49776101112366,
+  "speakers" : 5,
+  "stage" : "finished",
+  "timings" : {
+    "assemble" : 0.3271520137786865,
+    "email" : 0.29859602451324463,
+    "separateSpeakers" : 47.70001399517059,
+    "transcribe" : 21.093331933021545,
+    "writeNotes" : 3.887184977531433
+  },
+  "title" : "Meeting, Dec 16 at 8:00 PM",
+  "utterances" : 20,
+  "words" : 333
+}
