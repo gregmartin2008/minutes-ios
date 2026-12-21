@@ -1,0 +1,1488 @@
+Building for debugging...
+[0/7] /Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/.build/arm64-apple-macosx/debug/MinutesCorePackageTests.derived/runner.swift
+[0/7] Write sources
+[4/7] Write swift-version-7974D3F7F03D5E95.txt
+[6/22] Compiling MinutesCore CloudNotes.swift
+[7/22] Compiling MinutesCore DesktopNotes.swift
+[8/22] Compiling MinutesCore EmailMessage.swift
+[9/22] Compiling MinutesCore HubSpot.swift
+[10/22] Compiling MinutesCore LiveWork.swift
+[11/22] Compiling MinutesCore MemoryUse.swift
+[12/22] Compiling MinutesCore Models.swift
+[13/28] Compiling MinutesCore Naming.swift
+[14/28] Compiling MinutesCore NetworkTransport.swift
+[15/28] Compiling MinutesCore NotesEngine.swift
+[16/28] Compiling MinutesCore Pipeline.swift
+[17/28] Compiling MinutesCore Render.swift
+[18/28] Compiling MinutesCore SMTPClient.swift
+[19/28] Compiling MinutesCore SpeakerCounter.swift
+[20/28] Emitting module MinutesCore
+[21/28] Compiling MinutesCore SpeakerMatcher.swift
+[22/28] Compiling MinutesCore Storage.swift
+[23/28] Compiling MinutesCore TranscriptAssembler.swift
+[24/28] Compiling MinutesCore Vocabulary.swift
+[25/28] Compiling MinutesCore WAVFile.swift
+[26/28] Compiling MinutesCore WordDocument.swift
+[27/41] Compiling MinutesCoreTests NotesEngineTests.swift
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:42:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 40 |         if section.count > rejectSectionsLongerThan { throw NotesModelError.contextExceeded }
+ 41 |         if let needle = refuseSectionsContaining, section.contains(needle) { throw NotesModelError.refused("unsafe") }
+ 42 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 43 |         sections.append(section)
+ 44 |         contexts.append(context)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:46:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 44 |         contexts.append(context)
+ 45 |         let n = sections.count
+ 46 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 47 |         let first = section.split(separator: "\n").first.map(String.init) ?? ""
+ 48 |         return NotesFragment(
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:62:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 60 |         try gate()
+ 61 |         if failConsolidate { throw NotesModelError.other("boom") }
+ 62 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:64:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 62 |         lock.lock()
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 65 |         let kept = Array(items.prefix(limit))
+ 66 |         return echoMarkers ? kept.map { "- " + $0 } : kept
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:73:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 71 |     func overview(details: [String], decisions: [String], nextSteps: [String], titleHint: String?) async throws -> NotesOverview {
+ 72 |         try gate()
+ 73 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:76:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+ 76 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 77 |         if failOverview { throw NotesModelError.other("boom") }
+ 78 |         return NotesOverview(title: "\"Add-on diligence review.\"", summary: "A summary of \(details.count) parts.")
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[28/41] Compiling MinutesCoreTests PipelineTests.swift
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:42:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 40 |         if section.count > rejectSectionsLongerThan { throw NotesModelError.contextExceeded }
+ 41 |         if let needle = refuseSectionsContaining, section.contains(needle) { throw NotesModelError.refused("unsafe") }
+ 42 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 43 |         sections.append(section)
+ 44 |         contexts.append(context)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:46:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 44 |         contexts.append(context)
+ 45 |         let n = sections.count
+ 46 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 47 |         let first = section.split(separator: "\n").first.map(String.init) ?? ""
+ 48 |         return NotesFragment(
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:62:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 60 |         try gate()
+ 61 |         if failConsolidate { throw NotesModelError.other("boom") }
+ 62 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:64:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 62 |         lock.lock()
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 65 |         let kept = Array(items.prefix(limit))
+ 66 |         return echoMarkers ? kept.map { "- " + $0 } : kept
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:73:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 71 |     func overview(details: [String], decisions: [String], nextSteps: [String], titleHint: String?) async throws -> NotesOverview {
+ 72 |         try gate()
+ 73 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:76:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+ 76 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 77 |         if failOverview { throw NotesModelError.other("boom") }
+ 78 |         return NotesOverview(title: "\"Add-on diligence review.\"", summary: "A summary of \(details.count) parts.")
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[29/41] Compiling MinutesCoreTests RenderTests.swift
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:42:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 40 |         if section.count > rejectSectionsLongerThan { throw NotesModelError.contextExceeded }
+ 41 |         if let needle = refuseSectionsContaining, section.contains(needle) { throw NotesModelError.refused("unsafe") }
+ 42 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 43 |         sections.append(section)
+ 44 |         contexts.append(context)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:46:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 44 |         contexts.append(context)
+ 45 |         let n = sections.count
+ 46 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 47 |         let first = section.split(separator: "\n").first.map(String.init) ?? ""
+ 48 |         return NotesFragment(
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:62:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 60 |         try gate()
+ 61 |         if failConsolidate { throw NotesModelError.other("boom") }
+ 62 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:64:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 62 |         lock.lock()
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 65 |         let kept = Array(items.prefix(limit))
+ 66 |         return echoMarkers ? kept.map { "- " + $0 } : kept
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:73:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 71 |     func overview(details: [String], decisions: [String], nextSteps: [String], titleHint: String?) async throws -> NotesOverview {
+ 72 |         try gate()
+ 73 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:76:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+ 76 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 77 |         if failOverview { throw NotesModelError.other("boom") }
+ 78 |         return NotesOverview(title: "\"Add-on diligence review.\"", summary: "A summary of \(details.count) parts.")
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[30/41] Compiling MinutesCoreTests SMTPIntegrationTests.swift
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:42:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 40 |         if section.count > rejectSectionsLongerThan { throw NotesModelError.contextExceeded }
+ 41 |         if let needle = refuseSectionsContaining, section.contains(needle) { throw NotesModelError.refused("unsafe") }
+ 42 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 43 |         sections.append(section)
+ 44 |         contexts.append(context)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:46:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 44 |         contexts.append(context)
+ 45 |         let n = sections.count
+ 46 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 47 |         let first = section.split(separator: "\n").first.map(String.init) ?? ""
+ 48 |         return NotesFragment(
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:62:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 60 |         try gate()
+ 61 |         if failConsolidate { throw NotesModelError.other("boom") }
+ 62 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:64:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 62 |         lock.lock()
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 65 |         let kept = Array(items.prefix(limit))
+ 66 |         return echoMarkers ? kept.map { "- " + $0 } : kept
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:73:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 71 |     func overview(details: [String], decisions: [String], nextSteps: [String], titleHint: String?) async throws -> NotesOverview {
+ 72 |         try gate()
+ 73 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:76:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+ 76 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 77 |         if failOverview { throw NotesModelError.other("boom") }
+ 78 |         return NotesOverview(title: "\"Add-on diligence review.\"", summary: "A summary of \(details.count) parts.")
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[31/41] Compiling MinutesCoreTests SMTPTests.swift
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:42:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 40 |         if section.count > rejectSectionsLongerThan { throw NotesModelError.contextExceeded }
+ 41 |         if let needle = refuseSectionsContaining, section.contains(needle) { throw NotesModelError.refused("unsafe") }
+ 42 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 43 |         sections.append(section)
+ 44 |         contexts.append(context)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:46:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 44 |         contexts.append(context)
+ 45 |         let n = sections.count
+ 46 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 47 |         let first = section.split(separator: "\n").first.map(String.init) ?? ""
+ 48 |         return NotesFragment(
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:62:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 60 |         try gate()
+ 61 |         if failConsolidate { throw NotesModelError.other("boom") }
+ 62 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:64:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 62 |         lock.lock()
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 65 |         let kept = Array(items.prefix(limit))
+ 66 |         return echoMarkers ? kept.map { "- " + $0 } : kept
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:73:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 71 |     func overview(details: [String], decisions: [String], nextSteps: [String], titleHint: String?) async throws -> NotesOverview {
+ 72 |         try gate()
+ 73 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:76:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+ 76 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 77 |         if failOverview { throw NotesModelError.other("boom") }
+ 78 |         return NotesOverview(title: "\"Add-on diligence review.\"", summary: "A summary of \(details.count) parts.")
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[32/41] Compiling MinutesCoreTests SpeakerCounterTests.swift
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:42:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 40 |         if section.count > rejectSectionsLongerThan { throw NotesModelError.contextExceeded }
+ 41 |         if let needle = refuseSectionsContaining, section.contains(needle) { throw NotesModelError.refused("unsafe") }
+ 42 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 43 |         sections.append(section)
+ 44 |         contexts.append(context)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:46:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 44 |         contexts.append(context)
+ 45 |         let n = sections.count
+ 46 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 47 |         let first = section.split(separator: "\n").first.map(String.init) ?? ""
+ 48 |         return NotesFragment(
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:62:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 60 |         try gate()
+ 61 |         if failConsolidate { throw NotesModelError.other("boom") }
+ 62 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:64:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 62 |         lock.lock()
+ 63 |         consolidations.append((kind, items, limit))
+ 64 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 65 |         let kept = Array(items.prefix(limit))
+ 66 |         return echoMarkers ? kept.map { "- " + $0 } : kept
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:73:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 71 |     func overview(details: [String], decisions: [String], nextSteps: [String], titleHint: String?) async throws -> NotesOverview {
+ 72 |         try gate()
+ 73 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NotesEngineTests.swift:76:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 74 |         overviewCalls += 1
+ 75 |         overviewDetails = details
+ 76 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 77 |         if failOverview { throw NotesModelError.other("boom") }
+ 78 |         return NotesOverview(title: "\"Add-on diligence review.\"", summary: "A summary of \(details.count) parts.")
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[33/41] Emitting module MinutesCoreTests
+[34/41] Compiling MinutesCoreTests CloudNotesTests.swift
+[35/41] Compiling MinutesCoreTests DesktopNotesTests.swift
+[36/41] Compiling MinutesCoreTests EmailTests.swift
+[37/41] Compiling MinutesCoreTests HubSpotTests.swift
+[38/41] Compiling MinutesCoreTests NamingTests.swift
+[39/41] Compiling MinutesCoreTests NetworkTransportTests.swift
+[40/46] Compiling MinutesCoreTests SpeakerMatcherTests.swift
+[41/46] Compiling MinutesCoreTests TranscriptAssemblerTests.swift
+[42/46] Compiling MinutesCoreTests VocabularyTests.swift
+[43/46] Compiling MinutesCoreTests WAVAndStoreTests.swift
+[44/46] Compiling MinutesCoreTests WordDocumentTests.swift
+[45/48] Compiling MinutesCorePackageTests runner.swift
+[46/48] Emitting module MinutesCorePackageTests
+[46/48] Write Objects.LinkFileList
+[47/48] Linking MinutesCorePackageTests
+Build complete! (36.34s)
+Test Suite 'All tests' started at 2026-12-21 17:20:04.652.
+Test Suite 'MinutesCorePackageTests.xctest' started at 2026-12-21 17:20:04.653.
+Test Suite 'CloudNotesTests' started at 2026-12-21 17:20:04.654.
+Test Case '-[MinutesCoreTests.CloudNotesTests testABadKeyIsSaidPlainly]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testABadKeyIsSaidPlainly]' passed (0.006 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testAColleagueKnownByVoiceDoesNotMakeAMeetingExternal]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testAColleagueKnownByVoiceDoesNotMakeAMeetingExternal]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testADeadlineThatSaysThereIsNoneIsLeftOut]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testADeadlineThatSaysThereIsNoneIsLeftOut]' passed (0.002 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testAFigureSplitByACommaIsHeardWhole]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testAFigureSplitByACommaIsHeardWhole]' passed (0.024 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testALongMeetingIsToldItsLengthAndHowManyPartsToWrite]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testALongMeetingIsToldItsLengthAndHowManyPartsToWrite]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testALongMeetingWithNoNextStepsIsAskedAgain]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testALongMeetingWithNoNextStepsIsAskedAgain]' passed (0.015 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testALongTranscriptIsCutIntoQuarterHoursAtLineBreaks]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testALongTranscriptIsCutIntoQuarterHoursAtLineBreaks]' passed (0.004 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testAMeetingOfKnownVoicesWithNoInvitationIsInternal]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testAMeetingOfKnownVoicesWithNoInvitationIsInternal]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testANameEveryKeyTermOpensWithIsTakenOff]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testANameEveryKeyTermOpensWithIsTakenOff]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testAnInternalMeetingKeepsFiguresAndDecisionsDoNotRestateSteps]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testAnInternalMeetingKeepsFiguresAndDecisionsDoNotRestateSteps]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testANumberInsideAFirmNameIsNotAFigure]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testANumberInsideAFirmNameIsNotAFigure]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testARoundNumberIsVouchedForByTheSameDigitsWithoutTheUnit]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testARoundNumberIsVouchedForByTheSameDigitsWithoutTheUnit]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testASpeakersPromiseBecomesANextStep]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testASpeakersPromiseBecomesANextStep]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testASubjectCutByTheSplitIsOneEntryAndOneStep]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testASubjectCutByTheSplitIsOneEntryAndOneStep]' passed (0.003 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testATypedNameIsTiedToAnAddressOnlyWhenItFits]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testATypedNameIsTiedToAnAddressOnlyWhenItFits]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testInitialsHalvesAndOrder]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testInitialsHalvesAndOrder]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testKeyFactsAreKeptCheckedAndShownFirst]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testKeyFactsAreKeptCheckedAndShownFirst]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testMisheardFinanceTermsAreCorrected]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testMisheardFinanceTermsAreCorrected]' passed (0.014 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testNamesForUnnamedVoicesMustBeShownByTheTranscript]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testNamesForUnnamedVoicesMustBeShownByTheTranscript]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testNotCoveredIsLeftOutWhenNearlyEverythingIsMissing]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testNotCoveredIsLeftOutWhenNearlyEverythingIsMissing]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testNotCoveredKeepsTheItemsThatFitTheOtherSide]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testNotCoveredKeepsTheItemsThatFitTheOtherSide]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testNotesComeBackStructuredWithNumbersChecked]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testNotesComeBackStructuredWithNumbersChecked]' passed (0.002 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testOnePersonsRepeatedNextStepIsGivenOnce]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testOnePersonsRepeatedNextStepIsGivenOnce]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testOneTaskInTwoWordingsIsOneStep]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testOneTaskInTwoWordingsIsOneStep]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testOverloadIsRetriedThenGivenUpOn]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testOverloadIsRetriedThenGivenUpOn]' passed (0.220 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testPartsAreMergedIntoOneSetOfNotes]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testPartsAreMergedIntoOneSetOfNotes]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheCheckListsModelsRatherThanGenerating]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheCheckListsModelsRatherThanGenerating]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheClosingAnswerCuratesAndRepeatsAreDropped]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheClosingAnswerCuratesAndRepeatsAreDropped]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheClosingAnswerMayRenameACompanyButNotAMeasure]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheClosingAnswerMayRenameACompanyButNotAMeasure]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheDesktopIsGivenMoreRoomAndTimeForALongMeeting]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheDesktopIsGivenMoreRoomAndTimeForALongMeeting]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheModelNameIsRenderedForPeople]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheModelNameIsRenderedForPeople]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testThePromptSaysWhoIsOnWhichSide]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testThePromptSaysWhoIsOnWhichSide]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheReadersOwnFirmIsLeftOutOfTheKeyTerms]' started.
+Test Case '-[MinutesCoreTests.CloudNotesTests testTheReadersOwnFirmIsLeftOutOfTheKeyTerms]' passed (0.001 seconds).
+Test Suite 'CloudNotesTests' passed at 2026-12-21 17:20:04.967.
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.307 (0.313) seconds
+Test Suite 'DesktopNotesIntegrationTests' started at 2026-12-21 17:20:04.967.
+Test Case '-[MinutesCoreTests.DesktopNotesIntegrationTests testALongMeetingIsWrittenInPartsAndClosed]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/DesktopNotesTests.swift:154: -[MinutesCoreTests.DesktopNotesIntegrationTests testALongMeetingIsWrittenInPartsAndClosed] : Test skipped - no test mail server
+Test Case '-[MinutesCoreTests.DesktopNotesIntegrationTests testALongMeetingIsWrittenInPartsAndClosed]' skipped (0.001 seconds).
+Test Case '-[MinutesCoreTests.DesktopNotesIntegrationTests testNoDesktopIsNoticedQuickly]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/DesktopNotesTests.swift:154: -[MinutesCoreTests.DesktopNotesIntegrationTests testNoDesktopIsNoticedQuickly] : Test skipped - no test mail server
+Test Case '-[MinutesCoreTests.DesktopNotesIntegrationTests testNoDesktopIsNoticedQuickly]' skipped (0.001 seconds).
+Test Case '-[MinutesCoreTests.DesktopNotesIntegrationTests testTheDesktopAnswersAndWritesTheNotes]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/DesktopNotesTests.swift:154: -[MinutesCoreTests.DesktopNotesIntegrationTests testTheDesktopAnswersAndWritesTheNotes] : Test skipped - no test mail server
+Test Case '-[MinutesCoreTests.DesktopNotesIntegrationTests testTheDesktopAnswersAndWritesTheNotes]' skipped (0.001 seconds).
+Test Suite 'DesktopNotesIntegrationTests' passed at 2026-12-21 17:20:04.970.
+	 Executed 3 tests, with 3 tests skipped and 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'DesktopNotesTests' started at 2026-12-21 17:20:04.970.
+Test Case '-[MinutesCoreTests.DesktopNotesTests testADroppedMailboxConnectionIsMadeAgain]' started.
+Test Case '-[MinutesCoreTests.DesktopNotesTests testADroppedMailboxConnectionIsMadeAgain]' passed (0.093 seconds).
+Test Case '-[MinutesCoreTests.DesktopNotesTests testAFailedSignInIsSaidPlainly]' started.
+Test Case '-[MinutesCoreTests.DesktopNotesTests testAFailedSignInIsSaidPlainly]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.DesktopNotesTests testMessagesCarryJSONBothWays]' started.
+Test Case '-[MinutesCoreTests.DesktopNotesTests testMessagesCarryJSONBothWays]' passed (0.006 seconds).
+Test Case '-[MinutesCoreTests.DesktopNotesTests testTheClientReadsLiteralsAndSendsThem]' started.
+Test Case '-[MinutesCoreTests.DesktopNotesTests testTheClientReadsLiteralsAndSendsThem]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.DesktopNotesTests testTheSecondWriterTakesOver]' started.
+Test Case '-[MinutesCoreTests.DesktopNotesTests testTheSecondWriterTakesOver]' passed (0.000 seconds).
+Test Suite 'DesktopNotesTests' passed at 2026-12-21 17:20:05.073.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.102 (0.103) seconds
+Test Suite 'EmailTests' started at 2026-12-21 17:20:05.074.
+Test Case '-[MinutesCoreTests.EmailTests testBase64LinesWrapAt76]' started.
+Test Case '-[MinutesCoreTests.EmailTests testBase64LinesWrapAt76]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.EmailTests testDateHeader]' started.
+Test Case '-[MinutesCoreTests.EmailTests testDateHeader]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.EmailTests testDotStuffing]' started.
+Test Case '-[MinutesCoreTests.EmailTests testDotStuffing]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.EmailTests testHeaderInjectionIsNeutralized]' started.
+Test Case '-[MinutesCoreTests.EmailTests testHeaderInjectionIsNeutralized]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.EmailTests testLongAccentedFilenameIsSplitWithoutBreakingEscapes]' started.
+Test Case '-[MinutesCoreTests.EmailTests testLongAccentedFilenameIsSplitWithoutBreakingEscapes]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.EmailTests testLongASCIISubjectIsFolded]' started.
+Test Case '-[MinutesCoreTests.EmailTests testLongASCIISubjectIsFolded]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.EmailTests testNonASCIISubjectIsEncodedAndDecodesBack]' started.
+Test Case '-[MinutesCoreTests.EmailTests testNonASCIISubjectIsEncodedAndDecodesBack]' passed (0.013 seconds).
+Test Case '-[MinutesCoreTests.EmailTests testPlainMessageWithoutAttachments]' started.
+Test Case '-[MinutesCoreTests.EmailTests testPlainMessageWithoutAttachments]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.EmailTests testWireFormatIsCRLFAndLinesAreShort]' started.
+Test Case '-[MinutesCoreTests.EmailTests testWireFormatIsCRLFAndLinesAreShort]' passed (0.002 seconds).
+Test Suite 'EmailTests' passed at 2026-12-21 17:20:05.092.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.017 (0.018) seconds
+Test Suite 'HubSpotTests' started at 2026-12-21 17:20:05.092.
+Test Case '-[MinutesCoreTests.HubSpotTests testAPermissionProblemIsSaidPlainly]' started.
+Test Case '-[MinutesCoreTests.HubSpotTests testAPermissionProblemIsSaidPlainly]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.HubSpotTests testCalendarTimesAreUsedWhenThereAreSome]' started.
+Test Case '-[MinutesCoreTests.HubSpotTests testCalendarTimesAreUsedWhenThereAreSome]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.HubSpotTests testDirectoryFillsInWhatIsMissing]' started.
+Test Case '-[MinutesCoreTests.HubSpotTests testDirectoryFillsInWhatIsMissing]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.HubSpotTests testPeopleComeFromNamedVoicesAndTheTitleWhenNothingWasTyped]' started.
+Test Case '-[MinutesCoreTests.HubSpotTests testPeopleComeFromNamedVoicesAndTheTitleWhenNothingWasTyped]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.HubSpotTests testPeopleFallBackFromEditsToCalendarToTypedNames]' started.
+Test Case '-[MinutesCoreTests.HubSpotTests testPeopleFallBackFromEditsToCalendarToTypedNames]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.HubSpotTests testPushCreatesMissingContactsAndLogsTheMeetingOnAll]' started.
+Test Case '-[MinutesCoreTests.HubSpotTests testPushCreatesMissingContactsAndLogsTheMeetingOnAll]' passed (0.001 seconds).
+Test Suite 'HubSpotTests' passed at 2026-12-21 17:20:05.096.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'LiveNoteTakerTests' started at 2026-12-21 17:20:05.096.
+Test Case '-[MinutesCoreTests.LiveNoteTakerTests testNothingIsExtractedUntilEnoughHasSettled]' started.
+Test Case '-[MinutesCoreTests.LiveNoteTakerTests testNothingIsExtractedUntilEnoughHasSettled]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.LiveNoteTakerTests testSettledStretchesBecomeSectionsWithProvisionalNames]' started.
+Test Case '-[MinutesCoreTests.LiveNoteTakerTests testSettledStretchesBecomeSectionsWithProvisionalNames]' passed (0.013 seconds).
+Test Case '-[MinutesCoreTests.LiveNoteTakerTests testThrottlingLeavesTheStretchForLater]' started.
+Test Case '-[MinutesCoreTests.LiveNoteTakerTests testThrottlingLeavesTheStretchForLater]' passed (0.056 seconds).
+Test Suite 'LiveNoteTakerTests' passed at 2026-12-21 17:20:05.166.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.069 (0.070) seconds
+Test Suite 'LiveWorkTests' started at 2026-12-21 17:20:05.166.
+Test Case '-[MinutesCoreTests.LiveWorkTests testPipelineUsesLiveWorkAndExtractsOnlyTheTail]' started.
+Test Case '-[MinutesCoreTests.LiveWorkTests testPipelineUsesLiveWorkAndExtractsOnlyTheTail]' passed (0.052 seconds).
+Test Case '-[MinutesCoreTests.LiveWorkTests testProvisionalNamesAreResolvedToFinalSpeakers]' started.
+Test Case '-[MinutesCoreTests.LiveWorkTests testProvisionalNamesAreResolvedToFinalSpeakers]' passed (0.000 seconds).
+Test Suite 'LiveWorkTests' passed at 2026-12-21 17:20:05.218.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.052 (0.052) seconds
+Test Suite 'NamingTests' started at 2026-12-21 17:20:05.218.
+Test Case '-[MinutesCoreTests.NamingTests testLearningVoices]' started.
+Test Case '-[MinutesCoreTests.NamingTests testLearningVoices]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NamingTests testNamingASpeakerUpdatesTheNotes]' started.
+Test Case '-[MinutesCoreTests.NamingTests testNamingASpeakerUpdatesTheNotes]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NamingTests testRenamingAndClearing]' started.
+Test Case '-[MinutesCoreTests.NamingTests testRenamingAndClearing]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NamingTests testReplacingNameRespectsWordBoundaries]' started.
+Test Case '-[MinutesCoreTests.NamingTests testReplacingNameRespectsWordBoundaries]' passed (0.000 seconds).
+Test Suite 'NamingTests' passed at 2026-12-21 17:20:05.220.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'NetworkTransportTests' started at 2026-12-21 17:20:05.220.
+Test Case '-[MinutesCoreTests.NetworkTransportTests testTheMailboxClientReachesGmailAndIsRefusedWithAMadeUpPassword]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NetworkTransportTests.swift:11: -[MinutesCoreTests.NetworkTransportTests testTheMailboxClientReachesGmailAndIsRefusedWithAMadeUpPassword] : Test skipped - live network tests not enabled
+Test Case '-[MinutesCoreTests.NetworkTransportTests testTheMailboxClientReachesGmailAndIsRefusedWithAMadeUpPassword]' skipped (0.001 seconds).
+Test Case '-[MinutesCoreTests.NetworkTransportTests testTLSHandshakeAndGreetingFromGmail]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NetworkTransportTests.swift:11: -[MinutesCoreTests.NetworkTransportTests testTLSHandshakeAndGreetingFromGmail] : Test skipped - live network tests not enabled
+Test Case '-[MinutesCoreTests.NetworkTransportTests testTLSHandshakeAndGreetingFromGmail]' skipped (0.001 seconds).
+Test Case '-[MinutesCoreTests.NetworkTransportTests testUnreachableServerFailsInsteadOfHanging]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NetworkTransportTests.swift:11: -[MinutesCoreTests.NetworkTransportTests testUnreachableServerFailsInsteadOfHanging] : Test skipped - live network tests not enabled
+Test Case '-[MinutesCoreTests.NetworkTransportTests testUnreachableServerFailsInsteadOfHanging]' skipped (0.000 seconds).
+Test Case '-[MinutesCoreTests.NetworkTransportTests testWrongPasswordAgainstGmailIsReportedAsSignInFailure]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/NetworkTransportTests.swift:11: -[MinutesCoreTests.NetworkTransportTests testWrongPasswordAgainstGmailIsReportedAsSignInFailure] : Test skipped - live network tests not enabled
+Test Case '-[MinutesCoreTests.NetworkTransportTests testWrongPasswordAgainstGmailIsReportedAsSignInFailure]' skipped (0.000 seconds).
+Test Suite 'NetworkTransportTests' passed at 2026-12-21 17:20:05.222.
+	 Executed 4 tests, with 4 tests skipped and 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'NotesCleaningTests' started at 2026-12-21 17:20:05.222.
+Test Case '-[MinutesCoreTests.NotesCleaningTests testAmountsSaidInThousandsAndMillions]' started.
+Test Case '-[MinutesCoreTests.NotesCleaningTests testAmountsSaidInThousandsAndMillions]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesCleaningTests testConsolidatedListsLoseTheirMarkersToo]' started.
+Test Case '-[MinutesCoreTests.NotesCleaningTests testConsolidatedListsLoseTheirMarkersToo]' passed (0.016 seconds).
+Test Case '-[MinutesCoreTests.NotesCleaningTests testFiguresWithNumbersNobodySaidAreDropped]' started.
+Test Case '-[MinutesCoreTests.NotesCleaningTests testFiguresWithNumbersNobodySaidAreDropped]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesCleaningTests testHalvesAndBrokenFigures]' started.
+Test Case '-[MinutesCoreTests.NotesCleaningTests testHalvesAndBrokenFigures]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesCleaningTests testListMarkersAndFillerSentencesAreStripped]' started.
+Test Case '-[MinutesCoreTests.NotesCleaningTests testListMarkersAndFillerSentencesAreStripped]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesCleaningTests testNumbersAreNormalized]' started.
+Test Case '-[MinutesCoreTests.NotesCleaningTests testNumbersAreNormalized]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesCleaningTests testSpellingsReachEverySectionAndShrinkTheBudget]' started.
+Test Case '-[MinutesCoreTests.NotesCleaningTests testSpellingsReachEverySectionAndShrinkTheBudget]' passed (0.009 seconds).
+Test Suite 'NotesCleaningTests' passed at 2026-12-21 17:20:05.250.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.027 (0.027) seconds
+Test Suite 'NotesEngineTests' started at 2026-12-21 17:20:05.250.
+Test Case '-[MinutesCoreTests.NotesEngineTests testAHotPhoneFinishesWithoutTheModelsFinalPass]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testAHotPhoneFinishesWithoutTheModelsFinalPass]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testBriefThrottlingIsRetried]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testBriefThrottlingIsRetried]' passed (0.064 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testConsolidationFailureKeepsItemsInsteadOfLosingThem]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testConsolidationFailureKeepsItemsInsteadOfLosingThem]' passed (0.052 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testCopiedTextIsCaughtDespitePunctuation]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testCopiedTextIsCaughtDespitePunctuation]' passed (0.002 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testDedupe]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testDedupe]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testDetailsCarryTheirStartTimesAndDropInventedNumbers]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testDetailsCarryTheirStartTimesAndDropInventedNumbers]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testEmptyTranscriptThrows]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testEmptyTranscriptThrows]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testEstimatesWhenModelCannotCount]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testEstimatesWhenModelCannotCount]' passed (0.045 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testEverySectionRefusedThrows]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testEverySectionRefusedThrows]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testGistSummaryDropsFromTheMiddle]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testGistSummaryDropsFromTheMiddle]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testInterruptedNotesContinueFromTheNextSection]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testInterruptedNotesContinueFromTheNextSection]' passed (0.142 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testKeyPointsAreConsolidatedToTheLimit]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testKeyPointsAreConsolidatedToTheLimit]' passed (0.100 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testLargerContextMeansFewerSections]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testLargerContextMeansFewerSections]' passed (0.079 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testLongMeetingIsSplitToFitTheContextWindow]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testLongMeetingIsSplitToFitTheContextWindow]' passed (0.039 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testMissingTailIsSaidInMinutes]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testMissingTailIsSaidInMinutes]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testNoWaitingWhenTheAppSaysNotTo]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testNoWaitingWhenTheAppSaysNotTo]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testOneVeryLongLineIsSplitWithSpeakerPrefix]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testOneVeryLongLineIsSplitWithSpeakerPrefix]' passed (0.005 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testOversizedSectionIsHalvedUntilItFits]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testOversizedSectionIsHalvedUntilItFits]' passed (0.054 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testOverviewFailureFallsBackToGistsAndHint]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testOverviewFailureFallsBackToGistsAndHint]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testPersistentThrottlingIsReportedAsRateLimited]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testPersistentThrottlingIsReportedAsRateLimited]' passed (0.043 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testRefusedSectionIsSkippedAndCounted]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testRefusedSectionIsSkippedAndCounted]' passed (0.093 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testSavedWorkForADifferentTranscriptIsIgnored]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testSavedWorkForADifferentTranscriptIsIgnored]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testShortMeetingIsOneSectionAndSkipsConsolidation]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testShortMeetingIsOneSectionAndSkipsConsolidation]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testTheSummaryWrittenDuringTheMeetingStandsInWhenTheModelIsOut]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testTheSummaryWrittenDuringTheMeetingStandsInWhenTheModelIsOut]' passed (0.048 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testThrottledAfterLiveMeetingFinishesWithoutTheModel]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testThrottledAfterLiveMeetingFinishesWithoutTheModel]' passed (0.063 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testTidyItemRemovesFillersAndBullets]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testTidyItemRemovesFillersAndBullets]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.NotesEngineTests testTranscriptHabitsAreTakenOutOfFragments]' started.
+Test Case '-[MinutesCoreTests.NotesEngineTests testTranscriptHabitsAreTakenOutOfFragments]' passed (0.001 seconds).
+Test Suite 'NotesEngineTests' passed at 2026-12-21 17:20:06.096.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 0.840 (0.846) seconds
+Test Suite 'PipelineTests' started at 2026-12-21 17:20:06.096.
+Test Case '-[MinutesCoreTests.PipelineTests testAKnownVoiceThatWasNotHeardLeavesTheNameForTheOther]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testAKnownVoiceThatWasNotHeardLeavesTheNameForTheOther]' passed (0.051 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testALeftoverInviteeWithEveryVoiceNamedIsNotRemarkedOn]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testALeftoverInviteeWithEveryVoiceNamedIsNotRemarkedOn]' passed (0.038 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testCancellationLeavesAResumableMeeting]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testCancellationLeavesAResumableMeeting]' passed (0.037 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testCloudNotesAreUsedWhenSetUpAndFallBackWhenTheyFail]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testCloudNotesAreUsedWhenSetUpAndFallBackWhenTheyFail]' passed (0.137 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testEmailNotSetUpFinishesWithoutSending]' started.
+2026-12-21 17:20:04.658 [warn] gemini: gemini-3.8-flash did not write the notes (Gemini did not accept the API key. Check it in Settings.); using gemini-3.5-flash-lite
+2026-12-21 17:20:04.660 [info] notes: everyone invited is at meridyancap.example, but the line about you in Settings does not name that firm, so the meeting is not treated as internal
+2026-12-21 17:20:04.693 [info] notes: 1 sentence(s) or key fact(s) left out for citing a number the transcript does not have
+2026-12-21 17:20:04.701 [info] gemini: asked again for next steps and decisions: 3 and 1
+2026-12-21 17:20:04.702 [info] notes: 1 sentence(s) or key fact(s) left out for citing a number the transcript does not have
+2026-12-21 17:20:04.710 [info] notes: 1 sentence(s) or key fact(s) left out for citing a number the transcript does not have
+2026-12-21 17:20:04.710 [info] notes: 3 sentence(s) or key fact(s) left out for citing a number the transcript does not have
+2026-12-21 17:20:04.715 [info] notes in parts: key terms 0 from the parts, -1 from the closing; next steps 3 and -1; decisions 0 and -1 (-1: the closing gave none)
+2026-12-21 17:20:04.718 [info] notes: 1 sentence(s) or key fact(s) left out for citing a number the transcript does not have
+2026-12-21 17:20:04.733 [info] notes: 1 name(s) suggested for unnamed voices
+2026-12-21 17:20:04.736 [info] notes: 1 sentence(s) or key fact(s) left out for citing a number the transcript does not have
+2026-12-21 17:20:04.740 [warn] gemini: gemini-3.8-flash did not write the notes (Gemini is overloaded right now (This model is currently experiencing high demand.). Try again in a minute.); trying it once more
+2026-12-21 17:20:04.754 [warn] gemini: gemini-3.8-flash did not write the notes (Gemini is overloaded right now (This model is currently experiencing high demand.). Try again in a minute.); using gemini-3.5-flash-lite
+2026-12-21 17:20:04.754 [warn] gemini: 503, trying again in 0s
+2026-12-21 17:20:04.805 [info] notes: 1 sentence(s) or key fact(s) left out for citing a number the transcript does not have
+2026-12-21 17:20:04.807 [info] notes: 1 sentence(s) or key fact(s) left out for citing a number the transcript does not have
+2026-12-21 17:20:04.807 [warn] gemini: gemini-3.8-flash did not write the notes (Gemini is overloaded right now (This model is currently experiencing high demand.). Try again in a minute.); trying it once more
+2026-12-21 17:20:04.849 [warn] gemini: gemini-3.8-flash did not write the notes (Gemini is overloaded right now (This model is currently experiencing high demand.). Try again in a minute.); using gemini-3.5-flash-lite
+2026-12-21 17:20:04.850 [warn] gemini: 503, trying again in 0s
+2026-12-21 17:20:04.881 [warn] gemini: 503, trying again in 0s
+2026-12-21 17:20:04.923 [warn] gemini: 503, trying again in 0s
+2026-12-21 17:20:04.960 [info] notes in parts: key terms 2 from the parts, -1 from the closing; next steps 1 and -1; decisions 2 and -1 (-1: the closing gave none)
+2026-12-21 17:20:04.960 [info] notes in parts: key terms 2 from the parts, -1 from the closing; next steps 1 and -1; decisions 2 and -1 (-1: the closing gave none)
+2026-12-21 17:20:04.962 [info] notes in parts: key terms 4 from the parts, -1 from the closing; next steps 2 and -1; decisions 0 and -1 (-1: the closing gave none)
+2026-12-21 17:20:04.962 [info] notes in parts: key terms 4 from the parts, 1 from the closing; next steps 2 and 1; decisions 0 and 1 (-1: the closing gave none)
+2026-12-21 17:20:04.966 [info] notes: 2 key fact(s) about the reader's own firm left out
+2026-12-21 17:20:04.966 [info] notes in parts: key terms 4 from the parts, 3 from the closing; next steps 0 and -1; decisions 0 and -1 (-1: the closing gave none)
+2026-12-21 17:20:04.966 [info] notes: 1 key fact(s) about the reader's own firm left out
+2026-12-21 17:20:04.971 [info] desktop: job 84589734099d436e left in the mailbox (0 KB)
+2026-12-21 17:20:04.971 [warn] desktop: the mailbox connection dropped after 0s (the mailbox could not be used (The mail server stopped responding)); signing in again
+2026-12-21 17:20:05.063 [info] desktop: answered after 0s
+2026-12-21 17:20:05.073 [warn] notes: the desktop did not write them (the desktop did not answer within 30 seconds); using Gemini
+2026-12-21 17:20:05.171 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: starting separateSpeakers
+2026-12-21 17:20:05.172 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: grouping voices analyzed during the recording
+2026-12-21 17:20:05.172 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: finished separateSpeakers in 0.0s
+2026-12-21 17:20:05.172 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: starting transcribe
+2026-12-21 17:20:05.172 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: using the 40 words transcribed during the recording
+2026-12-21 17:20:05.174 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: finished transcribe in 0.0s
+2026-12-21 17:20:05.174 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: starting assemble
+2026-12-21 17:20:05.196 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: voice levels Speaker 1 silent; room floor silent
+2026-12-21 17:20:05.197 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: finished assemble in 0.0s
+2026-12-21 17:20:05.197 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: starting writeNotes
+2026-12-21 17:20:05.213 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: 1 note sections from the recording, 1 lines left to extract
+2026-12-21 17:20:05.216 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: finished writeNotes in 0.0s
+2026-12-21 17:20:05.216 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: starting email
+2026-12-21 17:20:05.216 [info] meeting 5D6420F2-4DA1-42B0-A93F-8B1BCA449E78: finished email in 0.0s
+2026-12-21 17:20:05.843 [warn] notes: the overview could not be written (other("boom")); using the sections' gists
+2026-12-21 17:20:06.030 [info] notes: the summary is the one written during the meeting
+2026-12-21 17:20:06.106 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: starting separateSpeakers
+2026-12-21 17:20:06.108 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.108 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: starting transcribe
+2026-12-21 17:20:06.109 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: finished transcribe in 0.0s
+2026-12-21 17:20:06.109 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: starting assemble
+2026-12-21 17:20:06.126 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: Speaker 1 sounds like Greg (1.00) — named
+2026-12-21 17:20:06.127 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: 1 voice profile(s) updated from sure matches
+2026-12-21 17:20:06.128 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: Lee Park would have been recognized by voice and was not heard
+2026-12-21 17:20:06.128 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: Speaker 2 named Jack Dalton from the typed names
+2026-12-21 17:20:06.137 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: voice levels Greg -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.139 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: finished assemble in 0.0s
+2026-12-21 17:20:06.139 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: starting writeNotes
+2026-12-21 17:20:06.144 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: finished writeNotes in 0.0s
+2026-12-21 17:20:06.144 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: starting email
+2026-12-21 17:20:06.145 [info] meeting A8D29235-9B64-4332-9DF8-8BFE7BE7FD06: finished email in 0.0s
+2026-12-21 17:20:06.156 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: starting separateSpeakers
+2026-12-21 17:20:06.156 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.156 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: starting transcribe
+2026-12-21 17:20:06.158 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: finished transcribe in 0.0s
+2026-12-21 17:20:06.158 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: starting assemble
+2026-12-21 17:20:06.176 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: Speaker 1 sounds like Greg (1.00) — named
+2026-12-21 17:20:06.176 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: Speaker 2 sounds like Dana Lee (1.00) — named
+2026-12-21 17:20:06.177 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: 2 voice profile(s) updated from sure matches
+2026-12-21 17:20:06.177 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: every voice is named; Jacob not heard
+2026-12-21 17:20:06.180 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: voice levels Greg -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.181 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: finished assemble in 0.0s
+2026-12-21 17:20:06.181 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: starting writeNotes
+2026-12-21 17:20:06.183 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: finished writeNotes in 0.0s
+2026-12-21 17:20:06.183 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: starting email
+2026-12-21 17:20:06.184 [info] meeting D0B55E8D-9CC1-4088-AF73-08E69235541D: finished email in 0.0s
+2026-12-21 17:20:06.192 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: starting separateSpeakers
+2026-12-21 17:20:06.193 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.193 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: starting transcribe
+2026-12-21 17:20:06.195 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: finished transcribe in 0.0s
+2026-12-21 17:20:06.195 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: starting assemble
+2026-12-21 17:20:06.216 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.217 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: finished assemble in 0.0s
+2026-12-21 17:20:06.217 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: starting writeNotes
+2026-12-21 17:20:06.221 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: finished writeNotes in 0.0s
+2026-12-21 17:20:06.221 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: starting email
+2026-12-21 17:20:06.221 [info] meeting C56311FF-7754-4D05-972C-0B86F0CBA8CA: finished email in 0.0s
+2026-12-21 17:20:06.229 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: starting separateSpeakers
+2026-12-21 17:20:06.231 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.231 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: starting transcribe
+2026-12-21 17:20:06.233 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: finished transcribe in 0.0s
+2026-12-21 17:20:06.233 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: starting assemble
+2026-12-21 17:20:06.256 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.257 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: finished assemble in 0.0s
+2026-12-21 17:20:06.257 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: starting writeNotes
+2026-12-21 17:20:06.257 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: notes written by Gemini 2.5 Flash in 0.0s (1 parts, 1 next steps)
+2026-12-21 17:20:06.258 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: finished writeNotes in 0.0s
+2026-12-21 17:20:06.258 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: starting email
+2026-12-21 17:20:06.259 [info] meeting 5AD2B138-7178-4170-946C-07948BBC170C: finished email in 0.0s
+2026-12-21 17:20:06.267 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: starting separateSpeakers
+2026-12-21 17:20:06.268 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.268 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: starting transcribe
+2026-12-21 17:20:06.269 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: finished transcribe in 0.0s
+2026-12-21 17:20:06.269 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: starting assemble
+2026-12-21 17:20:06.285 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.286 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: finished assemble in 0.0s
+2026-12-21 17:20:06.286 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: starting writeNotes
+2026-12-21 17:20:06.286 [warn] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: Gemini 2.5 Flash could not write the notes (Gemini's free allowance for the moment is used up: quota); sending the transcript, the notes follow; will try again later
+2026-12-21 17:20:06.287 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: finished writeNotes in 0.0s
+2026-12-21 17:20:06.287 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: starting email
+2026-12-21 17:20:06.287 [info] meeting 2B1CBC37-8718-4A91-8459-DF351F6DC613: finished email in 0.0s
+2026-12-21 17:20:06.293 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: starting separateSpeakers
+2026-12-21 17:20:06.294 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.294 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: starting transcribe
+2026-12-21 17:20:06.295 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: finished transcribe in 0.0s
+2026-12-21 17:20:06.295 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: starting assemble
+2026-12-21 17:20:06.311 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.312 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: finished assemble in 0.0s
+2026-12-21 17:20:06.312 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: starting writeNotes
+2026-12-21 17:20:06.312 [warn] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: Gemini 2.5 Flash could not write the notes (Gemini's free allowance for the moment is used up: quota); using the on-device model; will try again later
+2026-12-21 17:20:06.315 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: finished writeNotes in 0.0s
+2026-12-21 17:20:06.315 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: starting email
+2026-12-21 17:20:06.316 [info] meeting 2F9A0266-F95A-422D-8A01-DB6EEC94A02B: finished email in 0.0s
+2026-12-21 17:20:06.324 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: starting separateSpeakers
+2026-12-21 17:20:06.327 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.327 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: starting transcribe
+2026-12-21 17:20:06.331 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: finished transcribe in 0.0s
+2026-12-21 17:20:06.331 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: starting assemble
+2026-12-21 17:20:06.351 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.352 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: finished assemble in 0.0s
+2026-12-21 17:20:06.352 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: starting writeNotes
+2026-12-21 17:20:06.352 [warn] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: Gemini 2.5 Flash could not write the notes (Gemini did not accept the API key. Check it in Settings.); using the on-device model
+2026-12-21 17:20:06.355 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: finished writeNotes in 0.0s
+2026-12-21 17:20:06.355 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: starting email
+2026-12-21 17:20:06.356 [info] meeting 9D11BF5C-3738-4ED3-909D-3E6593F56EB4: finished email in 0.0s
+2026-12-21 17:20:06.380 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: starting separateSpeakers
+2026-12-21 17:20:06.382 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.382 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: starting transcribe
+2026-12-21 17:20:06.383 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: finished transcribe in 0.0s
+2026-12-21 17:20:06.383 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: starting assemble
+2026-12-21 17:20:06.411 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.41Test Case '-[MinutesCoreTests.PipelineTests testEmailNotSetUpFinishesWithoutSending]' passed (0.056 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testEngineErrorIsRecordedAndRetryable]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testEngineErrorIsRecordedAndRetryable]' passed (0.045 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testFullRun]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testFullRun]' passed (0.040 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testInvitedPeopleAreNamedDespiteStrayVoicesAndANearMatch]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testInvitedPeopleAreNamedDespiteStrayVoicesAndANearMatch]' passed (0.082 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testKnownVoicesAreNamedAutomatically]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testKnownVoicesAreNamedAutomatically]' passed (0.053 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testMissingAudio]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testMissingAudio]' passed (0.003 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testModelUnavailableStillEmailsTheTranscript]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testModelUnavailableStillEmailsTheTranscript]' passed (0.044 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testNearlyTheSameName]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testNearlyTheSameName]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testNearMatchIsSuggestedNotApplied]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testNearMatchIsSuggestedNotApplied]' passed (0.036 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testNotesFailureStillEmailsTheTranscript]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testNotesFailureStillEmailsTheTranscript]' passed (0.030 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testOverallProgressIsMonotonicAcrossStages]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testOverallProgressIsMonotonicAcrossStages]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testResumesFromTheStageThatWasInterrupted]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testResumesFromTheStageThatWasInterrupted]' passed (0.027 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testSeparatingAgainKeepsTheTranscribedWords]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testSeparatingAgainKeepsTheTranscribedWords]' passed (0.049 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testSeparationFindingNothingStillTranscribes]' started.
+3 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: finished assemble in 0.0s
+2026-12-21 17:20:06.413 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: starting writeNotes
+2026-12-21 17:20:06.415 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: finished writeNotes in 0.0s
+2026-12-21 17:20:06.415 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: starting email
+2026-12-21 17:20:06.415 [info] meeting EC33A86C-9525-40CD-A59A-AC9D0A79CD63: finished email in 0.0s
+2026-12-21 17:20:06.423 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: starting separateSpeakers
+2026-12-21 17:20:06.424 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.425 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: starting transcribe
+2026-12-21 17:20:06.426 [error] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: transcribe failed: The speech model failed to load.
+2026-12-21 17:20:06.428 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: starting transcribe
+2026-12-21 17:20:06.429 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: finished transcribe in 0.0s
+2026-12-21 17:20:06.429 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: starting assemble
+2026-12-21 17:20:06.455 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.456 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: finished assemble in 0.0s
+2026-12-21 17:20:06.456 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: starting writeNotes
+2026-12-21 17:20:06.458 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: finished writeNotes in 0.0s
+2026-12-21 17:20:06.458 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: starting email
+2026-12-21 17:20:06.459 [info] meeting 0269199C-DD3C-445A-BDBC-E650675936E4: finished email in 0.0s
+2026-12-21 17:20:06.468 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: starting separateSpeakers
+2026-12-21 17:20:06.470 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.470 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: starting transcribe
+2026-12-21 17:20:06.471 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: finished transcribe in 0.0s
+2026-12-21 17:20:06.471 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: starting assemble
+2026-12-21 17:20:06.494 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.495 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: finished assemble in 0.0s
+2026-12-21 17:20:06.495 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: starting writeNotes
+2026-12-21 17:20:06.499 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: finished writeNotes in 0.0s
+2026-12-21 17:20:06.499 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: starting email
+2026-12-21 17:20:06.500 [info] meeting C07BD781-9697-4C5C-A49D-C02D7397C701: finished email in 0.0s
+2026-12-21 17:20:06.514 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: starting separateSpeakers
+2026-12-21 17:20:06.515 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.515 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: starting transcribe
+2026-12-21 17:20:06.517 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: finished transcribe in 0.0s
+2026-12-21 17:20:06.517 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: starting assemble
+2026-12-21 17:20:06.536 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: Speaker 1 sounds like Greg (1.00) — named
+2026-12-21 17:20:06.536 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: Speaker 2 sounds like Dana Whitfiel (0.60) — suggested only
+2026-12-21 17:20:06.537 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: 1 voice profile(s) updated from sure matches
+2026-12-21 17:20:06.538 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: Speaker 2 sounds like Dana Whitfiel, who was invited; named Dana Whitfield
+2026-12-21 17:20:06.542 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: voice levels Greg -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.543 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: finished assemble in 0.0s
+2026-12-21 17:20:06.543 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: starting writeNotes
+2026-12-21 17:20:06.545 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: finished writeNotes in 0.0s
+2026-12-21 17:20:06.545 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: starting email
+2026-12-21 17:20:06.545 [info] meeting 5476D134-C216-4BA4-AD57-6E830219A2F2: finished email in 0.0s
+2026-12-21 17:20:06.553 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: starting separateSpeakers
+2026-12-21 17:20:06.555 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.555 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: starting transcribe
+2026-12-21 17:20:06.557 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: finished transcribe in 0.0s
+2026-12-21 17:20:06.557 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: starting assemble
+2026-12-21 17:20:06.573 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: Speaker 1 named Lee Sandoval from the typed names
+2026-12-21 17:20:06.579 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: voice levels Lee Sandoval -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.580 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: finished assemble in 0.0s
+2026-12-21 17:20:06.580 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: starting writeNotes
+2026-12-21 17:20:06.582 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: finished writeNotes in 0.0s
+2026-12-21 17:20:06.583 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: starting email
+2026-12-21 17:20:06.583 [info] meeting AC6FDF0F-8C35-4991-9458-2DBC05765393: finished email in 0.0s
+2026-12-21 17:20:06.591 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: starting separateSpeakers
+2026-12-21 17:20:06.592 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.592 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: starting transcribe
+2026-12-21 17:20:06.593 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: finished transcribe in 0.0s
+2026-12-21 17:20:06.593 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: starting assemble
+2026-12-21 17:20:06.607 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: Speaker 1 sounds like Greg (1.00) — named
+2026-12-21 17:20:06.608 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: 1 voice profile(s) updated from sure matches
+2026-12-21 17:20:06.611 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: voice levels Greg -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.612 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: finished assemble in 0.0s
+2026-12-21 17:20:06.612 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: starting writeNotes
+2026-12-21 17:20:06.614 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: finished writeNotes in 0.0s
+2026-12-21 17:20:06.614 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: starting email
+2026-12-21 17:20:06.614 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: finished email in 0.0s
+2026-12-21 17:20:06.616 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: starting assemble
+2026-12-21 17:20:06.629 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: Speaker 1 sounds like Greg (1.00) — named
+2026-12-21 17:20:06.632 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: voice levels Greg -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.633 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: finished assemble in 0.0s
+2026-12-21 17:20:06.633 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: starting writeNotes
+2026-12-21 17:20:06.635 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: finished writeNotes in 0.0s
+2026-12-21 17:20:06.635 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: starting email
+2026-12-21 17:20:06.636 [info] meeting 63D8E093-F837-422F-9B75-6E5740DEB198: finished email in 0.0s
+2026-12-21 17:20:06.639 [info] meeting FB0268B1-3CF8-4E8B-B0DD-456A3E92D538: starting separateSpeakers
+2026-12-21 17:20:06.640 [error] meeting FB0268B1-3CF8-4E8B-B0DD-456A3E92D538: separateSpeakers failed: The audio for this meeting is no longer on this iPhone.
+2026-12-21 17:20:06.648 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: starting separateSpeakers
+2026-12-21 17:20:06.648 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.648 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: starting transcribe
+2026-12-21 17:20:06.650 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: finished transcribe in 0.0s
+2026-12-21 17:20:06.651 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: starting assemble
+2026-12-21 17:20:06.674 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.675 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: finished assemble in 0.0s
+2026-12-21 17:20:06.675 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: starting writeNotes
+2026-12-21 17:20:06.676 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: finished writeNotes in 0.0s
+2026-12-21 17:20:06.676 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: starting email
+2026-12-21 17:20:06.677 [info] meeting 2429E045-497D-4415-A7B0-953465EE5545: finished email in 0.0s
+2026-12-21 17:20:06.693 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: starting separateSpeakers
+2026-12-21 17:20:06.694 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.694 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: starting transcribe
+2026-12-21 17:20:06.695 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: finished transcribe in 0.0s
+2026-12-21 17:20:06.695 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: starting assemble
+2026-12-21 17:20:06.715 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: Speaker 1 sounds like Ben (0.60) — suggested only
+2026-12-21 17:20:06.717 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.718 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: finished assemble in 0.0s
+2026-12-21 17:20:06.718 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: starting writeNotes
+2026-12-21 17:20:06.720 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: finished writeNotes in 0.0s
+2026-12-21 17:20:06.720 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: starting email
+2026-12-21 17:20:06.721 [info] meeting 8FCD5DE8-2CFB-4160-A4D2-A0051731DFE6: finished email in 0.0s
+2026-12-21 17:20:06.727 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: starting separateSpeakers
+2026-12-21 17:20:06.728 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.728 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: starting transcribe
+2026-12-21 17:20:06.729 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: finished transcribe in 0.0s
+2026-12-21 17:20:06.729 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: starting assemble
+2026-12-21 17:20:06.747 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.749 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: finished assemble in 0.0s
+2026-12-21 17:20:06.749 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: starting writeNotes
+2026-12-21 17:20:06.750 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: finished writeNotes in 0.0s
+2026-12-21 17:20:06.750 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: starting email
+2026-12-21 17:20:06.751 [info] meeting C728F1A3-8460-46D8-8E61-DF129EAF3C2D: finished email in 0.0s
+2026-12-21 17:20:06.758 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: starting separateSpeakers
+2026-12-21 17:20:06.758 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.758 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: starting transcribe
+2026-12-21 17:20:06.759 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: finished transcribe in 0.0s
+2026-12-21 17:20:06.759 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: starting assemble
+2026-12-21 17:20:06.775 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.775 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: finished assemble in 0.0s
+2026-12-21 17:20:06.775 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: starting writeNotes
+2026-12-21 17:20:06.777 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: finished writeNotes in 0.0s
+2026-12-21 17:20:06.777 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: starting email
+2026-12-21 17:20:06.777 [warn] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: waiting at email: The email couldn't be sent yet (Couldn't reach the mail server: offline). Minutes sends it when the connection is back.
+2026-12-21 17:20:06.778 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: starting email
+2026-12-21 17:20:06.779 [info] meeting 4E22B121-D59D-4641-94C3-908B9B0C958D: finished email in 0.0s
+2026-12-21 17:20:06.785 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting separateSpeakers
+2026-12-21 17:20:06.786 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.786 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting transcribe
+2026-12-21 17:20:06.786 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished transcribe in 0.0s
+2026-12-21 17:20:06.786 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting assemble
+2026-12-21 17:20:06.802 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.803 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished assemble in 0.0s
+2026-12-21 17:20:06.803 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting writeNotes
+2026-12-21 17:20:06.804 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished writeNotes in 0.0s
+2026-12-21 17:20:06.804 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting email
+2026-12-21 17:20:06.805 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished email in 0.0s
+2026-12-21 17:20:06.806 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting separateSpeakers
+2026-12-21 17:20:06.807 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.807 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting transcribe
+2026-12-21 17:20:06.807 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished transcribe in 0.0s
+2026-12-21 17:20:06.807 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting assemble
+2026-12-21 17:20:06.824 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.825 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished assemble in 0.0s
+2026-12-21 17:20:06.825 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting writeNotes
+2026-12-21 17:20:06.827 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished writeNotes in 0.0s
+2026-12-21 17:20:06.827 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: starting email
+2026-12-21 17:20:06.828 [info] meeting 701BB174-FA41-471A-A4F9-3332CB6CC906: finished email in 0.0s
+2026-12-21 17:20:06.838 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: starting separateSpeakers
+2026-12-21 17:20:06.839 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.839 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: starting transcribe
+2026-12-21 17:20:06.840 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: finished transcribe in 0.0s
+2026-12-21 17:20:06.840 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: starting assemble
+2026-12-21 17:20:06.859 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: voice levels ; room floor -20 dBFS
+2026-12-21 17:20:06.860 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: finished assemble in 0.0s
+2026-Test Case '-[MinutesCoreTests.PipelineTests testSeparationFindingNothingStillTranscribes]' passed (0.035 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testSilenceIsReportedAsNoSpeech]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testSilenceIsReportedAsNoSpeech]' passed (0.008 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testTheMeetingNameNamesTheOtherVoiceWhenNothingWasTyped]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testTheMeetingNameNamesTheOtherVoiceWhenNothingWasTyped]' passed (0.035 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testThrottledNotesDoNotHoldUpTheEmail]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testThrottledNotesDoNotHoldUpTheEmail]' passed (0.145 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testThrottledNotesKeepFinishedSectionsAndContinue]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testThrottledNotesKeepFinishedSectionsAndContinue]' passed (0.211 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testTitlesNameInviteesListedByAddress]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testTitlesNameInviteesListedByAddress]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testTypedNamesAreGivenToTheUnrecognizedVoices]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testTypedNamesAreGivenToTheUnrecognizedVoices]' passed (0.027 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testTypedNamesAreHeldBackWhenTheCountsDoNotMatch]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testTypedNamesAreHeldBackWhenTheCountsDoNotMatch]' passed (0.026 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testTypedOwnNameIsNotLookingForAnotherVoice]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testTypedOwnNameIsNotLookingForAnotherVoice]' passed (0.027 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testTypedTitleIsKeptAndExpectedSpeakersIsPassedThrough]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testTypedTitleIsKeptAndExpectedSpeakersIsPassedThrough]' passed (0.026 seconds).
+Test Case '-[MinutesCoreTests.PipelineTests testWrongPasswordStopsAtEmailForThePersonToFix]' started.
+Test Case '-[MinutesCoreTests.PipelineTests testWrongPasswordStopsAtEmailForThePersonToFix]' passed (0.025 seconds).
+Test Suite 'PipelineTests' passed at 2026-12-21 17:20:07.397.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 1.295 (1.301) seconds
+Test Suite 'RefusalTests' started at 2026-12-21 17:20:07.397.
+Test Case '-[MinutesCoreTests.RefusalTests testARefusedSectionIsHalvedAndTheRestIsKept]' started.
+Test Case '-[MinutesCoreTests.RefusalTests testARefusedSectionIsHalvedAndTheRestIsKept]' passed (0.008 seconds).
+Test Case '-[MinutesCoreTests.RefusalTests testCopiedSpeechIsNotWrittenUp]' started.
+Test Case '-[MinutesCoreTests.RefusalTests testCopiedSpeechIsNotWrittenUp]' passed (0.002 seconds).
+Test Case '-[MinutesCoreTests.RefusalTests testLiveExtractionSurvivesARefusedPassage]' started.
+Test Case '-[MinutesCoreTests.RefusalTests testLiveExtractionSurvivesARefusedPassage]' passed (0.003 seconds).
+Test Case '-[MinutesCoreTests.RefusalTests testReportsAndHedgesAreNotNextStepsOrDecisions]' started.
+Test Case '-[MinutesCoreTests.RefusalTests testReportsAndHedgesAreNotNextStepsOrDecisions]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.RefusalTests testSaidNumbersAreWhatWasSaid]' started.
+Test Case '-[MinutesCoreTests.RefusalTests testSaidNumbersAreWhatWasSaid]' passed (0.001 seconds).
+Test Suite 'RefusalTests' passed at 2026-12-21 17:20:07.412.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'RenderTests' started at 2026-12-21 17:20:07.412.
+Test Case '-[MinutesCoreTests.RenderTests testClockAndSpan]' started.
+Test Case '-[MinutesCoreTests.RenderTests testClockAndSpan]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testCurrentCalendarMeetingsAreTheOnesOnNow]' started.
+Test Case '-[MinutesCoreTests.RenderTests testCurrentCalendarMeetingsAreTheOnesOnNow]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testDatesUseTheGivenTimeZone]' started.
+Test Case '-[MinutesCoreTests.RenderTests testDatesUseTheGivenTimeZone]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testDetailsAreRenderedWithTheirHeadingsAndTimes]' started.
+Test Case '-[MinutesCoreTests.RenderTests testDetailsAreRenderedWithTheirHeadingsAndTimes]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testEmailAssembly]' started.
+Test Case '-[MinutesCoreTests.RenderTests testEmailAssembly]' passed (0.002 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testFileSafe]' started.
+Test Case '-[MinutesCoreTests.RenderTests testFileSafe]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testHTMLIsEscapedEverywhere]' started.
+Test Case '-[MinutesCoreTests.RenderTests testHTMLIsEscapedEverywhere]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testInvitedLineComesFromTheCalendarMeeting]' started.
+Test Case '-[MinutesCoreTests.RenderTests testInvitedLineComesFromTheCalendarMeeting]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testModelLinesHaveNoTimestamps]' started.
+Test Case '-[MinutesCoreTests.RenderTests testModelLinesHaveNoTimestamps]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testNotesShowTheNamesGivenSinceTheyWereWritten]' started.
+Test Case '-[MinutesCoreTests.RenderTests testNotesShowTheNamesGivenSinceTheyWereWritten]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testNotesText]' started.
+Test Case '-[MinutesCoreTests.RenderTests testNotesText]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testSpeakerNumberingFollowsFirstAppearance]' started.
+Test Case '-[MinutesCoreTests.RenderTests testSpeakerNumberingFollowsFirstAppearance]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.RenderTests testTranscriptTextShowsCrosstalkAndGaps]' started.
+Test Case '-[MinutesCoreTests.RenderTests testTranscriptTextShowsCrosstalkAndGaps]' passed (0.000 seconds).
+Test Suite 'RenderTests' passed at 2026-12-21 17:20:07.421.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.008 (0.010) seconds
+Test Suite 'SMTPIntegrationTests' started at 2026-12-21 17:20:07.421.
+Test Case '-[MinutesCoreTests.SMTPIntegrationTests testDeliversThroughARealServer]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/SMTPIntegrationTests.swift:77: -[MinutesCoreTests.SMTPIntegrationTests testDeliversThroughARealServer] : Test skipped - no local SMTP server configured
+Test Case '-[MinutesCoreTests.SMTPIntegrationTests testDeliversThroughARealServer]' skipped (0.001 seconds).
+Test Case '-[MinutesCoreTests.SMTPIntegrationTests testWrongPasswordIsRejectedByARealServer]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/SMTPIntegrationTests.swift:77: -[MinutesCoreTests.SMTPIntegrationTests testWrongPasswordIsRejectedByARealServer] : Test skipped - no local SMTP server configured
+Test Case '-[MinutesCoreTests.SMTPIntegrationTests testWrongPasswordIsRejectedByARealServer]' skipped (0.000 seconds).
+Test Suite 'SMTPIntegrationTests' passed at 2026-12-21 17:20:07.423.
+	 Executed 2 tests, with 2 tests skipped and 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SMTPTests' started at 2026-12-21 17:20:07.423.
+Test Case '-[MinutesCoreTests.SMTPTests testAcceptedMessageSurvivesAFailedGoodbye]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testAcceptedMessageSurvivesAFailedGoodbye]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testAuthMechanismParsing]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testAuthMechanismParsing]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testBadPasswordIsAnAuthenticationError]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testBadPasswordIsAnAuthenticationError]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testConnectFailurePropagates]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testConnectFailurePropagates]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testFallsBackToAuthLogin]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testFallsBackToAuthLogin]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testGarbageReply]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testGarbageReply]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testHappyPathWithAuthPlain]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testHappyPathWithAuthPlain]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testNoRecipients]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testNoRecipients]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testOAuthOnlyServerIsReportedClearly]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testOAuthOnlyServerIsReportedClearly]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testRejectedRecipient]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testRejectedRecipient]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testServerHangingUpMidConversation]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testServerHangingUpMidConversation]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SMTPTests testTemporaryServerErrorIsRetryable]' started.
+Test Case '-[MinutesCoreTests.SMTPTests testTemporaryServerErrorIsRetryable]' passed (0.001 seconds).
+Test Suite 'SMTPTests' passed at 2026-12-21 17:20:07.429.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'SpeakerCounterTests' started at 2026-12-21 17:20:07.429.
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testAFewStrayWindowsAreNotAPerson]' started.
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testAFewStrayWindowsAreNotAPerson]' passed (0.399 seconds).
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testAgreesWithReferenceImplementationOnRealMeetings]' started.
+/Users/runner/work/minutes-ios/minutes-ios/Packages/MinutesCore/Tests/MinutesCoreTests/SpeakerCounterTests.swift:106: -[MinutesCoreTests.SpeakerCounterTests testAgreesWithReferenceImplementationOnRealMeetings] : Test skipped - set MINUTES_VOICE_FIXTURES to run
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testAgreesWithReferenceImplementationOnRealMeetings]' skipped (0.000 seconds).
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testAQuietSpeakerStillCounts]' started.
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testAQuietSpeakerStillCounts]' passed (0.568 seconds).
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testCountsWellSeparatedVoices]' started.
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testCountsWellSeparatedVoices]' passed (0.843 seconds).
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testLongRecordingsAreThinnedNotTruncated]' started.
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testLongRecordingsAreThinnedNotTruncated]' passed (0.503 seconds).
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testNothingToCount]' started.
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testNothingToCount]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testTreeMatchesTheTextbookMethod]' started.
+Test Case '-[MinutesCoreTests.SpeakerCounterTests testTreeMatchesTheTextbookMethod]' passed (0.019 seconds).
+Test Suite 'SpeakerCounterTests' passed at 2026-12-21 17:20:09.764.
+	 Executed 7 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.333 (2.334) seconds
+Test Suite 'SpeakerMatcherTests' started at 2026-12-21 17:20:09.764.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testAmbiguousBetweenTwoProfilesIsOnlyASuggestion]' started.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testAmbiguousBetweenTwoProfilesIsOnlyASuggestion]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testAOneMeetingProfileNeedsACloserMatch]' started.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testAOneMeetingProfileNeedsACloserMatch]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testCosineAndNormalize]' started.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testCosineAndNormalize]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testEmptyInputs]' started.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testEmptyInputs]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testKnownVoicesAreNamedAndStrangersAreNot]' started.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testKnownVoicesAreNamedAndStrangersAreNot]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testOneProfileIsNeverGivenToTwoVoices]' started.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testOneProfileIsNeverGivenToTwoVoices]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testUpdateIgnoresWrongSizedEmbedding]' started.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testUpdateIgnoresWrongSizedEmbedding]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testUpdateMovesProfileTowardNewSampleAndStaysUnitLength]' started.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testUpdateMovesProfileTowardNewSampleAndStaysUnitLength]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testWeakMatchIsSuggestionNotApplied]' started.
+Test Case '-[MinutesCoreTests.SpeakerMatcherTests testWeakMatchIsSuggestionNotApplied]' passed (0.000 seconds).
+Test Suite 'SpeakerMatcherTests' passed at 2026-12-21 17:20:09.767.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'TranscriptAssemblerTests' started at 2026-12-21 17:20:09.767.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testASentenceTwoPeopleShareIsLeftSplit]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testASentenceTwoPeopleShareIsLeftSplit]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testBoundarySnapKeepsSentenceWhole]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testBoundarySnapKeepsSentenceWhole]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testCrosstalkIsFlaggedAndGivenToTheDominantVoice]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testCrosstalkIsFlaggedAndGivenToTheDominantVoice]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testCrosstalkSecondsCountsOnlyDistinctVoices]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testCrosstalkSecondsCountsOnlyDistinctVoices]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testEmptyInput]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testEmptyInput]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testLateTurnBoundaryDoesNotSplitASentence]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testLateTurnBoundaryDoesNotSplitASentence]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testLongMonologueSplitsAtSentenceEnds]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testLongMonologueSplitsAtSentenceEnds]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testLongPauseStartsNewParagraphForSameSpeaker]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testLongPauseStartsNewParagraphForSameSpeaker]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testManyWordsFromAnotherVoiceAreNotOverruled]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testManyWordsFromAnotherVoiceAreNotOverruled]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testMoreThanFourSpeakersKeepDistinctLabels]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testMoreThanFourSpeakersKeepDistinctLabels]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testNoTurnsMeansOneSpeaker]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testNoTurnsMeansOneSpeaker]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testShortInterjectionIsKept]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testShortInterjectionIsKept]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testStatsShares]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testStatsShares]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testTwoSpeakersAlternate]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testTwoSpeakersAlternate]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testUnsortedInputIsHandled]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testUnsortedInputIsHandled]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testWordFarFromAnyTurnKeepsPreviousSpeaker]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testWordFarFromAnyTurnKeepsPreviousSpeaker]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testWordOutsideAnyTurnGoesToNearestTurn]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testWordOutsideAnyTurnGoesToNearestTurn]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testZeroLengthWordTimingsStillAttribute]' started.
+Test Case '-[MinutesCoreTests.TranscriptAssemblerTests testZeroLengthWordTimingsStillAttribute]' passed (0.000 seconds).
+Test Suite 'TranscriptAssemblerTests' passed at 2026-12-21 17:20:09.775.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'VocabularyTests' started at 2026-12-21 17:20:09.775.
+Test Case '-[MinutesCoreTests.VocabularyTests testBuiltInTermsFixCommonMishearings]' started.
+Test Case '-[MinutesCoreTests.VocabularyTests testBuiltInTermsFixCommonMishearings]' passed (0.065 seconds).
+Test Case '-[MinutesCoreTests.VocabularyTests testCorrectionIgnoresCaseAndKeepsTheRestOfTheLine]' started.
+Test Case '-[MinutesCoreTests.VocabularyTests testCorrectionIgnoresCaseAndKeepsTheRestOfTheLine]' passed (0.049 seconds).
+Test Case '-[MinutesCoreTests.VocabularyTests testEmptyAndSelfReferentialVariantsAreIgnored]' started.
+Test Case '-[MinutesCoreTests.VocabularyTests testEmptyAndSelfReferentialVariantsAreIgnored]' passed (0.020 seconds).
+Test Case '-[MinutesCoreTests.VocabularyTests testFragmentsDraftedBeforeATermWasAddedAreCorrected]' started.
+Test Case '-[MinutesCoreTests.VocabularyTests testFragmentsDraftedBeforeATermWasAddedAreCorrected]' passed (0.015 seconds).
+Test Case '-[MinutesCoreTests.VocabularyTests testPersonalTermsMatchWholeWordsOnly]' started.
+Test Case '-[MinutesCoreTests.VocabularyTests testPersonalTermsMatchWholeWordsOnly]' passed (0.135 seconds).
+Test Case '-[MinutesCoreTests.VocabularyTests testSpellingsListPersonalTermsOnceWithoutBuiltIns]' started.
+Test Case '-[MinutesCoreTests.VocabularyTests testSpellingsListPersonalTermsOnceWithoutBuiltIns]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.VocabularyTests testVocabularyRoundTripsThroughJSON]' started.
+Test Case '-[MinutesCoreTests.VocabularyTests testVocabularyRoundTripsThroughJSON]' passed (0.000 seconds).
+Test Suite 'VocabularyTests' passed at 2026-12-21 17:20:10.060.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.284 (0.286) seconds
+Test Suite 'WAVAndStoreTests' started at 2026-12-21 17:20:10.060.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testAppendToExistingRecording]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testAppendToExistingRecording]' passed (0.013 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testClippingDoesNotWrap]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testClippingDoesNotWrap]' passed (0.002 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testCrashedRecordingIsRepairedFromFileSize]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testCrashedRecordingIsRepairedFromFileSize]' passed (0.010 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testHeaderIsRefreshedWhileRecording]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testHeaderIsRefreshedWhileRecording]' passed (0.071 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testLevelsAreReadWithoutLoadingTheRecording]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testLevelsAreReadWithoutLoadingTheRecording]' passed (0.093 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testLogWritesAndTrims]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testLogWritesAndTrims]' passed (0.045 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testProfilesRoundTrip]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testProfilesRoundTrip]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testRepairRejectsOtherFiles]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testRepairRejectsOtherFiles]' passed (0.002 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testStoreRoundTrip]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testStoreRoundTrip]' passed (0.006 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testStoreSkipsCorruptRecords]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testStoreSkipsCorruptRecords]' passed (0.003 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testWordsAreKeptApartFromTheMeeting]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testWordsAreKeptApartFromTheMeeting]' passed (0.007 seconds).
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testWriteAndReadBack]' started.
+Test Case '-[MinutesCoreTests.WAVAndStoreTests testWriteAndReadBack]' passed (0.027 seconds).
+Test Suite 'WAVAndStoreTests' passed at 2026-12-21 17:20:10.341.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.279 (0.281) seconds
+Test Suite 'WordDocumentTests' started at 2026-12-21 17:20:10.341.
+Test Case '-[MinutesCoreTests.WordDocumentTests testChecksumAndEscaping]' started.
+Test Case '-[MinutesCoreTests.WordDocumentTests testChecksumAndEscaping]' passed (0.000 seconds).
+Test Case '-[MinutesCoreTests.WordDocumentTests testParagraphsFollowTheNotesThenTheTranscript]' started.
+Test Case '-[MinutesCoreTests.WordDocumentTests testParagraphsFollowTheNotesThenTheTranscript]' passed (0.001 seconds).
+Test Case '-[MinutesCoreTests.WordDocumentTests testTheWordFileIsAValidArchiveOfWellFormedParts]' started.
+Test Case '-[MinutesCoreTests.WordDocumentTests testTheWordFileIsAValidArchiveOfWellFormedParts]' passed (0.002 seconds).
+Test Suite 'WordDocumentTests' passed at 2026-12-21 17:20:10.345.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'MinutesCorePackageTests.xctest' passed at 2026-12-21 17:20:10.345.
+	 Executed 219 tests, with 10 tests skipped and 0 failures (0 unexpected) in 5.655 (5.691) seconds
+Test Suite 'All tests' passed at 2026-12-21 17:20:10.345.
+	 Executed 219 tests, with 10 tests skipped and 0 failures (0 unexpected) in 5.655 (5.693) seconds
+12-21 17:20:06.860 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: starting writeNotes
+2026-12-21 17:20:06.862 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: finished writeNotes in 0.0s
+2026-12-21 17:20:06.862 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: starting email
+2026-12-21 17:20:06.863 [info] meeting E37383F0-99DA-40F3-897F-9250119BB26E: finished email in 0.0s
+2026-12-21 17:20:06.871 [info] meeting 2E5CB6F1-7F19-4C75-910A-6A4E8946571A: starting separateSpeakers
+2026-12-21 17:20:06.871 [info] meeting 2E5CB6F1-7F19-4C75-910A-6A4E8946571A: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.871 [info] meeting 2E5CB6F1-7F19-4C75-910A-6A4E8946571A: starting transcribe
+2026-12-21 17:20:06.872 [error] meeting 2E5CB6F1-7F19-4C75-910A-6A4E8946571A: transcribe failed: No speech was detected in this recording.
+2026-12-21 17:20:06.883 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: starting separateSpeakers
+2026-12-21 17:20:06.883 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.883 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: starting transcribe
+2026-12-21 17:20:06.884 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: finished transcribe in 0.0s
+2026-12-21 17:20:06.884 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: starting assemble
+2026-12-21 17:20:06.900 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: Speaker 1 sounds like Greg (1.00) — named
+2026-12-21 17:20:06.901 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: 1 voice profile(s) updated from sure matches
+2026-12-21 17:20:06.901 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: Speaker 2 named Jack Dalton from the typed names
+2026-12-21 17:20:06.904 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: voice levels Greg -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.904 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: finished assemble in 0.0s
+2026-12-21 17:20:06.904 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: starting writeNotes
+2026-12-21 17:20:06.906 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: finished writeNotes in 0.0s
+2026-12-21 17:20:06.906 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: starting email
+2026-12-21 17:20:06.907 [info] meeting DD2E7442-E4CF-4CC9-8578-5A096D7A4C3D: finished email in 0.0s
+2026-12-21 17:20:06.914 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: starting separateSpeakers
+2026-12-21 17:20:06.915 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: finished separateSpeakers in 0.0s
+2026-12-21 17:20:06.915 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: starting transcribe
+2026-12-21 17:20:06.917 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: finished transcribe in 0.0s
+2026-12-21 17:20:06.917 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: starting assemble
+2026-12-21 17:20:06.932 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:06.934 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: finished assemble in 0.0s
+2026-12-21 17:20:06.934 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: starting writeNotes
+2026-12-21 17:20:06.977 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: finished writeNotes in 0.0s
+2026-12-21 17:20:06.977 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: starting email
+2026-12-21 17:20:06.978 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: finished email in 0.0s
+2026-12-21 17:20:06.980 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: starting writeNotes
+2026-12-21 17:20:07.049 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: finished writeNotes in 0.1s
+2026-12-21 17:20:07.049 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: starting email
+2026-12-21 17:20:07.049 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: finished email in 0.0s
+2026-12-21 17:20:07.050 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: starting writeNotes
+2026-12-21 17:20:07.052 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: finished writeNotes in 0.0s
+2026-12-21 17:20:07.052 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: starting email
+2026-12-21 17:20:07.052 [info] meeting 53AD2994-4C23-4007-8457-382DC5292B7E: finished email in 0.0s
+2026-12-21 17:20:07.060 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: starting separateSpeakers
+2026-12-21 17:20:07.062 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: finished separateSpeakers in 0.0s
+2026-12-21 17:20:07.062 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: starting transcribe
+2026-12-21 17:20:07.069 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: finished transcribe in 0.0s
+2026-12-21 17:20:07.069 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: starting assemble
+2026-12-21 17:20:07.113 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:07.117 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: finished assemble in 0.0s
+2026-12-21 17:20:07.117 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: starting writeNotes
+2026-12-21 17:20:07.177 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: finished writeNotes in 0.1s
+2026-12-21 17:20:07.177 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: starting email
+2026-12-21 17:20:07.182 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: finished email in 0.0s
+2026-12-21 17:20:07.204 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: starting writeNotes
+2026-12-21 17:20:07.260 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: finished writeNotes in 0.1s
+2026-12-21 17:20:07.260 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: starting email
+2026-12-21 17:20:07.262 [info] meeting 2B0B5DC4-BCF1-4126-B1E1-CA7D65FCD5F9: finished email in 0.0s
+2026-12-21 17:20:07.271 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: starting separateSpeakers
+2026-12-21 17:20:07.272 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: finished separateSpeakers in 0.0s
+2026-12-21 17:20:07.272 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: starting transcribe
+2026-12-21 17:20:07.273 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: finished transcribe in 0.0s
+2026-12-21 17:20:07.273 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: starting assemble
+2026-12-21 17:20:07.285 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: Speaker 1 sounds like Greg (1.00) — named
+2026-12-21 17:20:07.286 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: 1 voice profile(s) updated from sure matches
+2026-12-21 17:20:07.286 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: Speaker 2 named Dana Lee from the typed names
+2026-12-21 17:20:07.288 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: voice levels Greg -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:07.289 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: finished assemble in 0.0s
+2026-12-21 17:20:07.289 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: starting writeNotes
+2026-12-21 17:20:07.291 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: finished writeNotes in 0.0s
+2026-12-21 17:20:07.291 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: starting email
+2026-12-21 17:20:07.291 [info] meeting FAFAE551-52E2-4146-9D71-AC83D9EC10D2: finished email in 0.0s
+2026-12-21 17:20:07.298 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: starting separateSpeakers
+2026-12-21 17:20:07.299 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: finished separateSpeakers in 0.0s
+2026-12-21 17:20:07.299 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: starting transcribe
+2026-12-21 17:20:07.300 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: finished transcribe in 0.0s
+2026-12-21 17:20:07.300 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: starting assemble
+2026-12-21 17:20:07.312 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: 3 typed names not applied to 2 unnamed voices
+2026-12-21 17:20:07.315 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:07.315 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: finished assemble in 0.0s
+2026-12-21 17:20:07.315 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: starting writeNotes
+2026-12-21 17:20:07.317 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: finished writeNotes in 0.0s
+2026-12-21 17:20:07.317 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: starting email
+2026-12-21 17:20:07.317 [info] meeting A8B98744-9D80-4FE3-88EB-78B940EA9D67: finished email in 0.0s
+2026-12-21 17:20:07.324 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: starting separateSpeakers
+2026-12-21 17:20:07.324 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: finished separateSpeakers in 0.0s
+2026-12-21 17:20:07.324 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: starting transcribe
+2026-12-21 17:20:07.325 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: finished transcribe in 0.0s
+2026-12-21 17:20:07.325 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: starting assemble
+2026-12-21 17:20:07.338 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: Speaker 1 sounds like Greg (1.00) — named
+2026-12-21 17:20:07.339 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: 1 voice profile(s) updated from sure matches
+2026-12-21 17:20:07.339 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: Speaker 2 named Dana Lee from the typed names
+2026-12-21 17:20:07.341 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: voice levels Greg -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:07.342 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: finished assemble in 0.0s
+2026-12-21 17:20:07.342 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: starting writeNotes
+2026-12-21 17:20:07.344 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: finished writeNotes in 0.0s
+2026-12-21 17:20:07.344 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: starting email
+2026-12-21 17:20:07.345 [info] meeting 02AEE6D6-B7AA-4D31-A693-9BB842BA3A2F: finished email in 0.0s
+2026-12-21 17:20:07.351 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: starting separateSpeakers
+2026-12-21 17:20:07.352 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: finished separateSpeakers in 0.0s
+2026-12-21 17:20:07.352 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: starting transcribe
+2026-12-21 17:20:07.352 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: finished transcribe in 0.0s
+2026-12-21 17:20:07.352 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: starting assemble
+2026-12-21 17:20:07.368 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:07.369 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: finished assemble in 0.0s
+2026-12-21 17:20:07.369 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: starting writeNotes
+2026-12-21 17:20:07.370 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: finished writeNotes in 0.0s
+2026-12-21 17:20:07.370 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: starting email
+2026-12-21 17:20:07.371 [info] meeting 86BB2EF1-F11D-43F6-AA18-C528CB0D14F7: finished email in 0.0s
+2026-12-21 17:20:07.376 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: starting separateSpeakers
+2026-12-21 17:20:07.377 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: finished separateSpeakers in 0.0s
+2026-12-21 17:20:07.377 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: starting transcribe
+2026-12-21 17:20:07.378 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: finished transcribe in 0.0s
+2026-12-21 17:20:07.378 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: starting assemble
+2026-12-21 17:20:07.393 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: voice levels Speaker 1 -20 dBFS; room floor -20 dBFS
+2026-12-21 17:20:07.394 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: finished assemble in 0.0s
+2026-12-21 17:20:07.394 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: starting writeNotes
+2026-12-21 17:20:07.395 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: finished writeNotes in 0.0s
+2026-12-21 17:20:07.395 [info] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: starting email
+2026-12-21 17:20:07.396 [error] meeting 8C58EA4A-C661-431A-ABDD-ABBDF8AAC10E: email failed: The mail server rejected the sign-in. Check the email address and app password. (535 5.7.8 Username and Password not accepted)
+2026-12-21 17:20:10.250 [info] first line
+2026-12-21 17:20:10.251 [error] second line
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
