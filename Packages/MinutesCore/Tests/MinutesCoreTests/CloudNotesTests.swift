@@ -485,6 +485,18 @@ final class CloudNotesTests: XCTestCase {
         XCTAssertFalse(NotesBrief(recorder: "Dana Whitfield", people: invited, everyVoiceKnown: true).isInternal)
     }
 
+    func testAColleagueKnownByVoiceDoesNotMakeAMeetingExternal() {
+        let invited = [Person(name: "Lee Park", email: "lpark@meridyancap.example"), Person(name: "J. Carver", email: "jcarver@meridyancap.example")]
+        let about = "Dana Whitfield is a partner at Meridyan Capital."
+        let voice = Person(name: "Jordan Carver", company: "Meridyan Capital")
+        XCTAssertTrue(NotesBrief(recorder: "Dana Whitfield", about: about, people: invited + [voice]).isInternal)
+        XCTAssertTrue(NotesBrief(recorder: "Dana Whitfield", about: about, people: invited + [Person(name: "Jordan Carver", company: "Advisor")]).isInternal)
+        XCTAssertTrue(NotesBrief(recorder: "Dana Whitfield", about: "Dana Whitfield is a partner at Meridyan, a private equity firm.", people: invited).isInternal)
+        XCTAssertFalse(NotesBrief(recorder: "Dana Whitfield", about: "Dana Whitfield is a partner at Larkfield.", people: invited).isInternal)
+        let outsider = Person(name: "Tom Kim", company: "Veltrona")
+        XCTAssertFalse(NotesBrief(recorder: "Dana Whitfield", about: about, people: invited + [outsider]).isInternal)
+    }
+
     func testATypedNameIsTiedToAnAddressOnlyWhenItFits() {
         XCTAssertTrue(Person.name("Jordan Carver", fits: "jcarver@meridyancap.example"))
         XCTAssertFalse(Person.name("Tom", fits: "jcarver@meridyancap.example"))

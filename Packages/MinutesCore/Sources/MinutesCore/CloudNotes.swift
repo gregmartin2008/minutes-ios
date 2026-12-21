@@ -52,11 +52,29 @@ public struct NotesBrief: Equatable, Sendable {
             guard let email = p.email, let at = email.lastIndex(of: "@") else { return nil }
             return email[email.index(after: at)...].lowercased()
         })
-        guard domains.count == 1, let domain = domains.first, let about, !about.isEmpty,
-              !people.contains(where: { ($0.email ?? "").isEmpty && ($0.company ?? "").isEmpty == false }) else { return false }
+        guard domains.count == 1, let domain = domains.first, let about, !about.isEmpty else { return false }
         let label = domain.split(separator: ".").first.map(String.init) ?? domain
         let squeezed = about.lowercased().filter(\.isLetter)
-        return about.lowercased().contains(domain) || (label.count >= 5 && squeezed.contains(label.filter(\.isLetter)))
+        // "meridyancap" stands for a firm its people call Meridyan: the ending is dropped too.
+        var short = label.filter(\.isLetter)
+        for ending in ["capital", "cap", "partners", "group", "advisors", "llc", "inc"] where short.hasSuffix(ending) && short.count - ending.count >= 5 {
+            short.removeLast(ending.count)
+            break
+        }
+        guard about.lowercased().contains(domain) || (label.count >= 5 && squeezed.contains(label.filter(\.isLetter)))
+            || (short.count >= 5 && squeezed.contains(short)) else {
+            Log.shared.info("notes: everyone invited is at \(domain), but the line about you in Settings does not name that firm, so the meeting is not treated as internal")
+            return false
+        }
+        // Someone known by name and company but with no address (a voice the app recognized) is an
+        // outsider unless the company is the firm itself or the name is one of the invited addresses.
+        let addresses = people.compactMap(\.email)
+        return !people.contains { p in
+            guard (p.email ?? "").isEmpty, let company = p.company, !company.isEmpty else { return false }
+            let firm = company.lowercased().filter(\.isLetter)
+            if firm.count >= 5, squeezed.contains(firm) || firm.contains(label.filter(\.isLetter)) { return false }
+            return !addresses.contains { Person.name(p.name, fits: $0) }
+        }
     }
 
     /// "Jordan Carver (meridyancap.example), Steve (veltrona.example), Lee Park" — one entry per person,
@@ -404,7 +422,10 @@ public struct GeminiNotesWriter: CloudNotesWriting {
         about a single company, labels do not repeat its name. A value is a \
         figure, not a sentence of background.
         - nextSteps: the final list, from the parts' nextSteps. Keep every real step, each once; two \
-        entries for the same task become one. The owner is a person who was in the meeting, from \
+        entries for the same task become one, however differently they are worded and wherever in the \
+        meeting they came up: "send the list to the ten buyers" and "email the ten people on the list" \
+        are one step, and so are a step given to two people in one entry and the same step given to each \
+        of them. Keep the clearest wording and any deadline. The owner is a person who was in the meeting, from \
         either side, or "The group"; drop a step owned by a company or by someone who was not there. Leave "when" empty unless a \
         deadline was said.
         - decisions: the final list, from the parts' decisions, each once. Only what was settled, not \

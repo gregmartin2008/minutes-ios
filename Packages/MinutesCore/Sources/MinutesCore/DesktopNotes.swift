@@ -358,8 +358,12 @@ public struct DesktopNotesWriter: CloudNotesWriting {
                     parts: noteParts, closing: result["closing"] as? [String: Any] ?? [:], starts: parts.map(\.startSeconds))
             }
             let first = notesJSON["nextSteps"] as? [Any] ?? []
-            notesJSON["nextSteps"] = first + found
-            Log.shared.info("desktop: notes written in \(noteParts.count) part(s); the second reading found \(found.count) follow-up(s) beside \(first.count)")
+            // The closing answer has read the second readings and merged their repeats; adding them
+            // again would put the repeats back. They are added only where no closing list exists.
+            let closed = ((result["closing"] as? [String: Any])?["nextSteps"] as? [Any])?.isEmpty == false && noteParts.count > 1
+            if !closed { notesJSON["nextSteps"] = first + found }
+            Log.shared.info("desktop: notes written in \(noteParts.count) part(s); the second reading found \(found.count) follow-up(s) beside \(first.count)"
+                + (closed ? ", already merged by the closing answer" : ""))
         } else if let whole = result["notes"] as? [String: Any] {
             notesJSON = whole
         } else {
